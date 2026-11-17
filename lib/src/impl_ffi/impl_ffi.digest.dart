@@ -42,7 +42,7 @@ abstract class _HashImpl implements HashImpl {
 
   @override
   Future<Uint8List> digestStream(Stream<List<int>> data) {
-    return BoringArena.using((scope) async {
+    return _arena((scope) async {
       final ctx = scope.create(ssl.EVP_MD_CTX_new, ssl.EVP_MD_CTX_free);
       // Initialize with hash function
       _checkOp(ssl.EVP_DigestInit(ctx, _md) == 1);
@@ -51,6 +51,7 @@ abstract class _HashImpl implements HashImpl {
       await _streamToUpdate(data, ctx, ssl.EVP_DigestUpdate);
 
       // Get size of the output buffer
+      ssl.ERR_clear_error();
       final size = ssl.EVP_MD_CTX_size(ctx);
       _checkOp(size > 0); // sanity check
 

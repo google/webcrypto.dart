@@ -62,6 +62,7 @@ Stream<Uint8List> _aesCtrEncryptOrDecrypt(
   return BoringArena.stream((scope) async* {
     assert(counter.length == 16);
     assert(key.length == 16 || key.length == 32);
+    ssl.ERR_clear_error();
     final cipher = key.length == 16
         ? ssl.EVP_aes_128_ctr()
         : ssl.EVP_aes_256_ctr();
@@ -143,6 +144,7 @@ Stream<Uint8List> _aesCtrEncryptOrDecrypt(
           final N = math.min(M - i, bufSize);
           inData.setAll(0, data.skip(offset + i).take(N));
 
+          ssl.ERR_clear_error();
           _checkOpIsOne(ssl.EVP_CipherUpdate(ctx, outBuf, outLen, inBuf, N));
           if (outLen.value > 0) {
             yield outData.sublist(0, outLen.value);
@@ -155,6 +157,7 @@ Stream<Uint8List> _aesCtrEncryptOrDecrypt(
         // Check if it's time to wrap-around
         if (isBeforeWrapAround && bytes_until_wraparound == BigInt.zero) {
           // Output final block of data before wrap-around
+          ssl.ERR_clear_error();
           _checkOpIsOne(ssl.EVP_CipherFinal_ex(ctx, outBuf, outLen));
           if (outLen.value > 0) {
             yield outData.sublist(0, outLen.value);
@@ -171,6 +174,7 @@ Stream<Uint8List> _aesCtrEncryptOrDecrypt(
           }
 
           // Re-initialize the cipher context with counter wrapped around.
+          ssl.ERR_clear_error();
           _checkOpIsOne(
             ssl.EVP_CipherInit_ex(
               ctx,
@@ -189,6 +193,7 @@ Stream<Uint8List> _aesCtrEncryptOrDecrypt(
     }
 
     // Output final block
+    ssl.ERR_clear_error();
     _checkOpIsOne(ssl.EVP_CipherFinal_ex(ctx, outBuf, outLen));
     if (outLen.value > 0) {
       yield outData.sublist(0, outLen.value);
