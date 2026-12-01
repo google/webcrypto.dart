@@ -14,7 +14,7 @@
 
 import 'dart:async';
 
-import 'package:boring/bindings.dart' as ssl;
+import 'package:boring/boring.dart' as ssl;
 
 import 'utils.dart';
 

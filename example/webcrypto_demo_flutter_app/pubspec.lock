@@ -21,10 +21,10 @@ packages:
     dependency: transitive
     description:
       name: boring
-      sha256: "82d3b79a85dd84ed4b9d935f71fa51884b2e72387eb4c181cdab822f4d723e0f"
+      sha256: "2b6fc8fd0a1b01e0d4e584e535c4119630592dbfbec8e5f9687bb3f106f7579f"
       url: "https://pub.dev"
     source: hosted
-    version: "0.4.2"
+    version: "0.5.0"
   change_case:
     dependency: transitive
     description:

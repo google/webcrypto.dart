@@ -23,8 +23,8 @@ import 'dart:isolate';
 import 'dart:ffi' as ffi;
 import 'dart:math' as math;
 import 'package:meta/meta.dart';
-import 'package:boring/bindings.dart';
-import 'package:boring/bindings.dart' as ssl;
+import 'package:boring/boring.dart';
+import 'package:boring/boring.dart' as ssl;
 
 import '../jsonwebkey.dart' show JsonWebKey;
 import '../webcrypto/webcrypto.dart';
