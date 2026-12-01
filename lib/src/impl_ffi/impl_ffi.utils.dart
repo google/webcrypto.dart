@@ -31,6 +31,26 @@ extension type _EvpPKey._(NativeHandle<EVP_PKEY> _handle)
     : _handle = NativeHandle(pkey, ssl.addresses.EVP_PKEY_free);
 }
 
+/// Runs [computation] with a new [BoringArena], like [BoringArena.using],
+/// after clearing errors that other code left on BoringSSL's error queue.
+///
+/// Every package using `package:boring` on a thread shares its error queue, so
+/// without this, [_checkOp] and [_checkData] could report an error that other
+/// code left behind for webcrypto's next failure.
+R _arena<R>(R Function(BoringArena scope) computation) {
+  ssl.ERR_clear_error();
+  return BoringArena.using(computation);
+}
+
+/// Returns the stream of [computation] with a new [BoringArena], like
+/// [BoringArena.stream], after clearing errors that other code left on
+/// BoringSSL's error queue when the stream is listened to (see [_arena]).
+Stream<T> _arenaStream<T>(Stream<T> Function(BoringArena scope) computation) =>
+    BoringArena.stream((scope) {
+      ssl.ERR_clear_error();
+      return computation(scope);
+    });
+
 /// Throw [OperationError] if [condition] is `false`.
 ///
 /// {@template webcrypto.checkError}
@@ -43,6 +63,9 @@ extension type _EvpPKey._(NativeHandle<EVP_PKEY> _handle)
 /// release that may run after an `await`. This clears the queue. Discard errors
 /// that don't mean failure with `ssl.ERR_clear_error`. In tests,
 /// `checkErrorStack` fails if errors are left behind.
+///
+/// Make BoringSSL calls in [_arena] or [_arenaStream], so errors that other
+/// code left behind aren't reported.
 /// {@endtemplate}
 void _checkOp(bool condition, {String? message, String? fallback}) {
   if (!condition) {
@@ -151,7 +174,7 @@ Future<Uint8List> _signStream(
   Stream<List<int>> data, {
   void Function(ffi.Pointer<EVP_PKEY_CTX> ctx)? config,
 }) {
-  return BoringArena.using((scope) async {
+  return _arena((scope) async {
     final ctx = scope.create(ssl.EVP_MD_CTX_new, ssl.EVP_MD_CTX_free);
     final pctx = config != null
         ? scope<ffi.Pointer<EVP_PKEY_CTX>>()
@@ -186,7 +209,7 @@ Future<bool> _verifyStream(
   Stream<List<int>> data, {
   void Function(ffi.Pointer<EVP_PKEY_CTX> ctx)? config,
 }) {
-  return BoringArena.using((scope) async {
+  return _arena((scope) async {
     // Create and initialize verification context
     final ctx = scope.create(ssl.EVP_MD_CTX_new, ssl.EVP_MD_CTX_free);
     final pctx = config != null
@@ -221,7 +244,7 @@ Future<bool> _verifyStream(
 
 /// Export private [key] as PKCS8.
 Uint8List _exportPkcs8Key(_EvpPKey key) {
-  return BoringArena.using((scope) {
+  return _arena((scope) {
     final cbb = scope.cbb();
     _checkOpIsOne(ssl.EVP_marshal_private_key.invoke(cbb, key));
     return cbb.toBytes();
@@ -230,7 +253,7 @@ Uint8List _exportPkcs8Key(_EvpPKey key) {
 
 /// Export public [key] as SPKI.
 Uint8List _exportSpkiKey(_EvpPKey key) {
-  return BoringArena.using((scope) {
+  return _arena((scope) {
     final cbb = scope.cbb();
     _checkOpIsOne(ssl.EVP_marshal_public_key.invoke(cbb, key));
     return cbb.toBytes();
