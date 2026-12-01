@@ -31,16 +31,19 @@ extension type _EvpPKey._(NativeHandle<EVP_PKEY> _handle)
     : _handle = NativeHandle(pkey, ssl.addresses.EVP_PKEY_free);
 }
 
-// BoringSSL pushes errors onto a thread-local queue, and an isolate may resume
-// on a different OS thread after an `await`. So consume errors right after the
-// failing call, using _checkOp / _checkData or ERR_clear_error, rather than
-// deferring it to a `finally` or BoringArena release that may run after an
-// `await`. In tests, checkErrorStack fails if errors are left behind.
-
 /// Throw [OperationError] if [condition] is `false`.
 ///
+/// {@template webcrypto.checkError}
 /// If [message] is given we use that, otherwise we use error from BoringSSL,
 /// and if nothing is available there we use [fallback].
+///
+/// BoringSSL pushes errors onto a thread-local queue, and an isolate may resume
+/// on a different OS thread after an `await`. So call this right after the
+/// failing BoringSSL call, rather than from a `finally` or a [BoringArena]
+/// release that may run after an `await`. This clears the queue. Discard errors
+/// that don't mean failure with `ssl.ERR_clear_error`. In tests,
+/// `checkErrorStack` fails if errors are left behind.
+/// {@endtemplate}
 void _checkOp(bool condition, {String? message, String? fallback}) {
   if (!condition) {
     // Always extract the error to ensure we clear the error queue.
@@ -52,15 +55,13 @@ void _checkOp(bool condition, {String? message, String? fallback}) {
 
 /// Throw [OperationError] if [retval] is not `1`.
 ///
-/// If [message] is given we use that, otherwise we use error from BoringSSL,
-/// and if nothing is available there we use [fallback].
+/// {@macro webcrypto.checkError}
 void _checkOpIsOne(int retval, {String? message, String? fallback}) =>
     _checkOp(retval == 1, message: message, fallback: fallback);
 
 /// Throw [FormatException] if [condition] is `false`.
 ///
-/// If [message] is given we use that, otherwise we use error from BoringSSL,
-/// and if nothing is available there we use [fallback].
+/// {@macro webcrypto.checkError}
 void _checkData(bool condition, {String? message, String? fallback}) {
   if (!condition) {
     // Always extract the error to ensure we clear the error queue.
@@ -72,8 +73,7 @@ void _checkData(bool condition, {String? message, String? fallback}) {
 
 /// Throw [FormatException] if [retval] is `1`.
 ///
-/// If [message] is given we use that, otherwise we use error from BoringSSL,
-/// and if nothing is available there we use [fallback].
+/// {@macro webcrypto.checkError}
 void _checkDataIsOne(int retval, {String? message, String? fallback}) =>
     _checkData(retval == 1, message: message, fallback: fallback);
 
@@ -210,7 +210,7 @@ Future<bool> _verifyStream(
     );
     if (result != 1) {
       // An invalid signature is a `false` result, not an error, so discard
-      // what BoringSSL pushed, right here (see the comment above _checkOp).
+      // what BoringSSL pushed, right here (see [_checkOp]).
       // Note: In this case we could probably assert that error is just
       //       signature related.
       ssl.ERR_clear_error();
