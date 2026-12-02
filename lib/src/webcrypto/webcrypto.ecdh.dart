@@ -29,27 +29,7 @@ part of 'webcrypto.dart';
 ///
 /// {@template EcdhPrivateKey:example}
 /// **Example**
-/// ```dart
-/// import 'dart:convert';
-/// import 'package:webcrypto/webcrypto.dart';
-///
-/// Future<void> main() async {
-///   // Alice generates a key-pair
-///   final kpA = await EcdhPrivateKey.generateKey(EllipticCurve.p256);
-///
-///   // Bob generates a key-pair
-///   final kpB = await EcdhPrivateKey.generateKey(EllipticCurve.p256);
-///
-///   // Alice can make a shared secret using Bob's public key
-///   final sharedSecretA = await kpA.privateKey.deriveBits(256, kpB.publicKey);
-///
-///   // Bob can make the same shared secret using Alice public key
-///   final sharedSecretB = await kpB.privateKey.deriveBits(256, kpA.publicKey);
-///
-///   // Alice and Bob should have the same shared secret
-///   assert(base64.encode(sharedSecretA) == base64.encode(sharedSecretB));
-/// }
-/// ```
+/// {@example /example/webcrypto/ecdh/derive_bits.dart#example}
 /// {@endtemplate}
 ///
 /// {@macro webcrypto.input-lifetimes}
@@ -68,31 +48,7 @@ final class EcdhPrivateKey {
   /// The [curve] specified must match the curved used in [keyData].
   ///
   /// **Example**
-  /// ```dart
-  /// import 'package:pem/pem.dart';
-  /// import 'package:webcrypto/webcrypto.dart';
-  ///
-  /// // Read key data from a PEM encoded block. This will remove the
-  /// // the padding, decode base64 and return the encoded bytes.
-  /// List<int> keyData = PemCodec(PemLabel.privateKey).decode('''
-  ///   -----BEGIN PRIVATE KEY-----
-  ///   MIGHAgEAMBMGByqGSM4.....
-  ///   -----END PRIVATE KEY-----
-  ///   ''');
-  ///
-  ///
-  /// Future<void> main() async {
-  ///   // Import the Private Key from a Binary PEM decoded data.
-  ///   final privateKey = await EcdhPrivateKey.importPkcs8Key(
-  ///     keyData,
-  ///     EllipticCurve.p256,
-  ///   );
-  ///
-  ///  // Export the private key (print it in same format as it was given).
-  ///  final exportedPkcs8Key = await privateKey.exportPkcs8Key();
-  ///  print(PemCodec(PemLabel.privateKey).encode(exportedPkcs8Key));
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/ecdh/import_pkcs8_key.dart#example}
   ///
   /// [1]: https://www.rfc-editor.org/rfc/rfc5208
   static Future<EcdhPrivateKey> importPkcs8Key(
@@ -132,30 +88,7 @@ final class EcdhPrivateKey {
   /// * `"crv": "P-521"`, use [EllipticCurve.p521].
   ///
   /// **Example**
-  /// ```dart
-  /// import 'package:webcrypto/webcrypto.dart';
-  ///
-  /// // JSON Web Key as map representing the decoded JSON.
-  /// final jwk = {
-  ///   'kty': 'EC',
-  ///   'crv': 'P-256',
-  ///   'x': 'kgR_PqO07L8sZOBbw6rvv7O_f7clqDeiE3WnMkb5EoI',
-  ///   'y': 'djI-XqCqSyO9GFk_QT_stROMCAROIvU8KOORBgQUemE',
-  ///   'd': '5aPFSt0UFVXYGu-ZKyC9FQIUOAMmnjzdIwkxCMe3Iok',
-  /// };
-  ///
-  /// Future<void> main() async {
-  ///   // Import secret key from decoded JSON.
-  ///   final jsonWebKey = await EcdhPrivateKey.importJsonWebKey(
-  ///     jwk,
-  ///     EllipticCurve.p256,
-  ///   );
-  ///
-  ///   // Export the key (print it in same format as it was given).
-  ///   final exportedJsonWebKey = await jsonWebKey.exportJsonWebKey();
-  ///   print(exportedJsonWebKey);
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/ecdh/import_private_json_web_key.dart#example}
   ///
   /// [1]: https://www.rfc-editor.org/rfc/rfc7518#section-6.2
   static Future<EcdhPrivateKey> importJsonWebKey(
@@ -171,22 +104,7 @@ final class EcdhPrivateKey {
   /// The [curve] parameter specifies the curve to use for the key pair.
   ///
   /// **Example**
-  /// ```dart
-  /// import 'package:webcrypto/webcrypto.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Generate a new key pair using the P-256 curve.
-  ///   final keyPair = await EcdhPrivateKey.generateKey(EllipticCurve.p256);
-  ///
-  ///   // Export the private key.
-  ///   final exportedPrivateKey = await keyPair.privateKey.exportJsonWebKey();
-  ///   print(exportedPrivateKey);
-  ///
-  ///   // Export the public key.
-  ///   final exportedPublicKey = await keyPair.publicKey.exportJsonWebKey();
-  ///   print(exportedPublicKey);
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/ecdh/generate_key.dart#example}
   ///
   static Future<KeyPair<EcdhPrivateKey, EcdhPublicKey>> generateKey(
     EllipticCurve curve,
@@ -232,23 +150,8 @@ final class EcdhPrivateKey {
   /// Returns the DER encoding of the _PrivateKeyInfo_ structure specified in [RFC 5208][1] as a list of bytes.
   ///
   /// **Example**
-  /// ```dart
-  /// import 'package:pem/pem.dart';
-  /// import 'package:webcrypto/webcrypto.dart';
+  /// {@example /example/webcrypto/ecdh/export_pkcs8_key.dart#example}
   ///
-  /// Future<void> main() async {
-  ///   // Generate a key-pair
-  ///   final kp = await EcdhPrivateKey.generateKey(EllipticCurve.p256);
-  ///
-  ///   // Export the private key.
-  ///   final exportedPkcs8Key = await kp.privateKey.exportPkcs8Key();
-  ///
-  ///   // Private keys are often encoded as PEM.
-  ///   // This encodes the key in base64 and wraps it with:
-  ///   // '-----BEGIN PRIVATE KEY----'...
-  ///   print(PemCodec(PemLabel.privateKey).encode(exportedPkcs8Key));
-  /// }
-  /// ```
   /// [1]: https://www.rfc-editor.org/rfc/rfc5208
   Future<Uint8List> exportPkcs8Key() => _impl.exportPkcs8Key();
 
@@ -257,22 +160,8 @@ final class EcdhPrivateKey {
   /// {@macro exportJsonWebKey:returns}
   ///
   /// **Example**
-  /// ```dart
-  /// import 'dart:convert';
-  /// import 'package:webcrypto/webcrypto.dart';
+  /// {@example /example/webcrypto/ecdh/export_private_json_web_key.dart#example}
   ///
-  /// Future<void> main() async {
-  ///   // Alice generates a key-pair
-  ///   final kpA = await EcdhPrivateKey.generateKey(EllipticCurve.p256);
-  ///
-  ///   // Export the private key as a JSON Web Key.
-  ///   final exportedPrivateKey = await kpA.privateKey.exportJsonWebKey();
-  ///
-  ///   // The Map returned by `exportJsonWebKey()` can be converted to JSON with
-  ///   // `jsonEncode` from `dart:convert`.
-  ///   print(jsonEncode(exportedPrivateKey));
-  /// }
-  /// ```
   /// [1]: https://www.rfc-editor.org/rfc/rfc7518#section-6.2
   Future<Map<String, dynamic>> exportJsonWebKey() => _impl.exportJsonWebKey();
 }
@@ -295,23 +184,7 @@ final class EcdhPublicKey {
   /// must match the curve used to generate [keyData].
   ///
   /// **Example**
-  /// ```dart
-  /// import 'package:webcrypto/webcrypto.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Generate a key pair.
-  ///   final keyPair = await EcdhPrivateKey.generateKey(EllipticCurve.p256);
-  ///
-  ///   // Export the public key as a raw key.
-  ///   final rawPublicKey = await keyPair.publicKey.exportRawKey();
-  ///
-  ///   // Import the raw key back as an EcdhPublicKey.
-  ///   final publicKey = await EcdhPublicKey.importRawKey(
-  ///     rawPublicKey,
-  ///     EllipticCurve.p256,
-  ///   );
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/ecdh/import_raw_key.dart#example}
   static Future<EcdhPublicKey> importRawKey(
     List<int> keyData,
     EllipticCurve curve,
@@ -328,23 +201,7 @@ final class EcdhPublicKey {
   /// The [curve] specified must match the curve used in [keyData].
   ///
   /// **Example**
-  /// ```dart
-  /// import 'package:webcrypto/webcrypto.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Generate a key pair.
-  ///   final keyPair = await EcdhPrivateKey.generateKey(EllipticCurve.p256);
-  ///
-  ///   // Export the public key as SPKI.
-  ///   final spkiPublicKey = await keyPair.publicKey.exportSpkiKey();
-  ///
-  ///   // Import the SPKI key back as an EcdhPublicKey.
-  ///   final publicKey = await EcdhPublicKey.importSpkiKey(
-  ///     spkiPublicKey,
-  ///     EllipticCurve.p256,
-  ///   );
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/ecdh/import_spki_key.dart#example}
   ///
   /// [1]: https://www.rfc-editor.org/rfc/rfc5280
   /// [2]: https://www.rfc-editor.org/rfc/rfc5480
@@ -395,31 +252,7 @@ final class EcdhPublicKey {
   /// * `"crv": "P-521"`, use [EllipticCurve.p521].
   ///
   /// **Example**
-  /// ```dart
-  /// import 'dart:convert';
-  /// import 'package:webcrypto/webcrypto.dart';
-  ///
-  /// // JSON Web Key as map representing the decoded JSON.
-  /// final jwk = {
-  ///   'kty': 'EC',
-  ///   'crv': 'P-256',
-  ///   'x': 'kgR_PqO07L8sZOBbw6rvv7O_f7clqDeiE3WnMkb5EoI',
-  ///   'y': 'djI-XqCqSyO9GFk_QT_stROMCAROIvU8KOORBgQUemE'
-  /// };
-  ///
-  /// Future<void> main() async{
-  ///   // Import public key from decoded JSON.
-  ///   final jsonWebKey = await EcdhPublicKey.importJsonWebKey(
-  ///     jwk,
-  ///     EllipticCurve.p256,
-  ///   );
-  ///
-  ///   // Export the key (print it in same format as it was given).
-  ///   final exportedJsonWebKey = await jsonWebKey.exportJsonWebKey();
-  ///
-  ///   print(jsonEncode(exportedJsonWebKey));
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/ecdh/import_public_json_web_key.dart#example}
   ///
   /// [1]: https://www.rfc-editor.org/rfc/rfc7518#section-6.2
   static Future<EcdhPublicKey> importJsonWebKey(
@@ -436,17 +269,7 @@ final class EcdhPublicKey {
   /// list of bytes.
   ///
   /// **Example**
-  /// ```dart
-  /// import 'package:webcrypto/webcrypto.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Generate a key pair.
-  ///   final keyPair = await EcdhPrivateKey.generateKey(EllipticCurve.p256);
-  ///
-  ///   // Export the public key as a raw key.
-  ///   final rawPublicKey = await keyPair.publicKey.exportRawKey();
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/ecdh/export_raw_key.dart#example}
   Future<Uint8List> exportRawKey() => _impl.exportRawKey();
 
   /// Note: Due to bug in Chrome/BoringSSL, SPKI keys exported from Firefox < 72
@@ -459,30 +282,8 @@ final class EcdhPublicKey {
   /// {@macro exportJsonWebKey:returns}
   ///
   /// **Example**
-  /// ```dart
-  /// import 'dart:convert';
-  /// import 'package:webcrypto/webcrypto.dart';
+  /// {@example /example/webcrypto/ecdh/export_public_json_web_key.dart#example}
   ///
-  /// // Public JSON Web Key data.
-  /// final jwk = {
-  ///   'kty': 'EC',
-  ///   'crv': 'P-256',
-  ///   'x': 'kgR_PqO07L8sZOBbw6rvv7O_f7clqDeiE3WnMkb5EoI',
-  ///   'y': 'djI-XqCqSyO9GFk_QT_stROMCAROIvU8KOORBgQUemE'
-  /// };
-  ///
-  /// Future<void> main() async {
-  ///   // Alice generates a key-pair
-  ///   final kpA = await EcdhPublicKey.importJsonWebKey(jwk, EllipticCurve.p256);
-  ///
-  ///   // Export the public key as a JSON Web Key.
-  ///   final exportedPublicKey = await kpA.exportJsonWebKey();
-  ///
-  ///   // The Map returned by `exportJsonWebKey()` can be converted to JSON with
-  ///   // `jsonEncode` from `dart:convert`.
-  ///   print(jsonEncode(exportedPublicKey));
-  /// }
-  /// ```
   /// [1]: https://www.rfc-editor.org/rfc/rfc7518#section-6.2
   Future<Map<String, dynamic>> exportJsonWebKey() => _impl.exportJsonWebKey();
 }
