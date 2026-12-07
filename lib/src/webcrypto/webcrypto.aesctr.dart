@@ -67,22 +67,7 @@ final class AesCtrSecretKey {
   /// {@macro importJsonWebKey:throws-FormatException-if-jwk}
   ///
   /// **Example**
-  /// ```dart
-  /// import 'dart:convert' show jsonEncode, jsonDecode;
-  /// import 'package:webcrypto/webcrypto.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // JSON Web Key as a string containing JSON.
-  ///   final jwk = '{"kty": "oct", "alg": "A256CTR", "k": ...}';
-  ///
-  ///   // Import secret key from decoded JSON.
-  ///   final key = await AesCtrSecretKey.importJsonWebKey(jsonDecode(jwk));
-  ///
-  ///   // Export the key (print it in same format as it was given).
-  ///   Map<String, dynamic> keyData = await key.exportJsonWebKey();
-  ///   print(jsonEncode(keyData));
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/aes_ctr/import_json_web_key.dart#example}
   ///
   /// [1]: https://www.rfc-editor.org/rfc/rfc7517
   static Future<AesCtrSecretKey> importJsonWebKey(
@@ -102,14 +87,7 @@ final class AesCtrSecretKey {
   /// {@macro AES:no-support-for-AES-192}
   ///
   /// **Example**
-  /// ```dart
-  /// import 'package:webcrypto/webcrypto.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Generate a new random AES-CTR secret key for AES-256.
-  ///   final key = await AesCtrSecretKey.generate(256);
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/aes_ctr/generate_key.dart#example}
   static Future<AesCtrSecretKey> generateKey(int length) async {
     _checkAesKeyLength(length);
     final impl = await webCryptImpl.aesCtrSecretKey.generateKey(length);
@@ -132,31 +110,7 @@ final class AesCtrSecretKey {
   ///
   /// {@template AesCtrSecretKey-encryptBytes/decryptBytes:example}
   /// **Example**
-  /// ```dart
-  /// import 'dart:convert' show utf8;
-  /// import 'dart:typed_data' show Uint8List;
-  /// import 'package:webcrypto/webcrypto.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Generate a new random AES-CTR secret key for AES-256.
-  ///   final k = await AesCtrSecretKey.generate(256);
-  ///
-  ///   // Use a unique counter for each message.
-  ///   final ctr = Uint8List(16); // always 16 bytes
-  ///   fillRandomBytes(ctr);
-  ///
-  ///   // Length of the counter, the N'th right most bits of ctr are incremented
-  ///   // for each block, the left most 128 - N bits are used as static nonce.
-  ///   // Thus, messages must be less than 2^64 * 16 bytes.
-  ///   final N = 64;
-  ///
-  ///   // Encrypt a message
-  ///   final c = await k.encryptBytes(utf8.encode('hello world'), ctr, N);
-  ///
-  ///   // Decrypt message (requires the same counter ctr and length N)
-  ///   print(utf8.decode(await k.decryptBytes(c, ctr, N))); // hello world
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/aes_ctr/encrypt_bytes.dart#example}
   /// {@endtemplate}
   ///
   /// {@template AesCtrSecretKey-compatibility-notes}
@@ -182,46 +136,7 @@ final class AesCtrSecretKey {
   ///
   /// {@template AesCtrSecretKey-encryptStream/decryptStream:example}
   /// **Example**
-  /// ```dart
-  /// import 'dart:io' show File;
-  /// import 'dart:convert' show utf8;
-  /// import 'dart:typed_data' show Uint8List;
-  /// import 'package:async/async.dart' show collectBytes;
-  /// import 'package:webcrypto/webcrypto.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Generate a new random AES-CTR secret key for AES-256.
-  ///   final k = await AesCtrSecretKey.generate(256);
-  ///
-  ///   // Use a unique counter for each message.
-  ///   final ctr = Uint8List(16); // always 16 bytes
-  ///   fillRandomBytes(ctr);
-  ///
-  ///   // Length of the counter, the N'th right most bits of ctr are incremented
-  ///   // for each block, the left most 128 - N bits are used as static nonce.
-  ///   // Thus, messages must be less than 2^64 * 16 bytes.
-  ///   final N = 64;
-  ///
-  ///   // Encrypt a message from file and write to file
-  ///   final inputFile = File('message.txt');
-  ///   final encryptedFile = File('encrypted-message.binary');
-  ///   final c = await k.encryptStream(
-  ///     inputFile.openRead(),
-  ///     ctr,
-  ///     N,
-  ///   ).pipe(encryptedFile.openWrite());
-  ///
-  ///
-  ///   // Decrypt message (requires the same counter ctr and length N)
-  ///   final decryptedBytes = await collectBytes(k.decryptStream(
-  ///     encryptedFile.openRead(),
-  ///     ctr, // same ctr as used for encryption
-  ///     N, // same N as used for encryption
-  ///   ));
-  ///   // decryptedBytes should be equal to contents of inputFile
-  ///   assert(utf8.decode(decryptedBytes) == inputFile.readAsStringSync());
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/aes_ctr/encrypt_stream.dart#example}
   /// {@endtemplate}
   ///
   /// {@macro AesCtrSecretKey-compatibility-notes}
@@ -276,23 +191,7 @@ final class AesCtrSecretKey {
   /// This returns raw bytes making up the secret key.
   ///
   /// **Example**
-  /// ```dart
-  /// import 'package:webcrypto/webcrypto.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Generate a new random AES-256 secret key.
-  ///   final key = await AesCtrSecretKey.generate(256);
-  ///
-  ///   // Extract the secret key.
-  ///   final secretBytes = await key.exportRawKey();
-  ///
-  ///   // Print the key as base64
-  ///   print(base64.encode(secretBytes));
-  ///
-  ///   // If we wanted to we could import the key as follows:
-  ///   // key = await AesCtrSecretKey.importRawKey(secretBytes);
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/aes_ctr/export_raw_key.dart#example}
   Future<Uint8List> exportRawKey() => _impl.exportRawKey();
 
   /// Export [AesCtrSecretKey] as [JSON Web Key][1].
@@ -300,23 +199,7 @@ final class AesCtrSecretKey {
   /// {@macro exportJsonWebKey:returns}
   ///
   /// **Example**
-  /// ```dart
-  /// import 'package:webcrypto/webcrypto.dart';
-  /// import 'dart:convert' show jsonEncode;
-  ///
-  /// Future<void> main() async {
-  ///   // Generate a new random AES-256 secret key.
-  ///   final key = await AesCtrSecretKey.generate(256);
-  ///
-  ///   // Export the secret key.
-  ///   final jwk = await key.exportJsonWebKey();
-  ///
-  ///   // The Map returned by `exportJsonWebKey()` can be converted to JSON with
-  ///   // `jsonEncode` from `dart:convert`, this will print something like:
-  ///   // {"kty": "oct", "alg": "A256CTR", "k": ...}
-  ///   print(jsonEncode(jwk));
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/aes_ctr/export_json_web_key.dart#example}
   ///
   /// [1]: https://www.rfc-editor.org/rfc/rfc7517
   Future<Map<String, dynamic>> exportJsonWebKey() => _impl.exportJsonWebKey();

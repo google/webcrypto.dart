@@ -39,38 +39,7 @@ Map<String, dynamic> _normalizeLegacyRsaOaepJwkAlg(
 ///
 /// {@template RSAES-OAEP-Example:generate-encrypt-verify}
 /// **Example**
-/// ```dart
-/// import 'dart:typed_data' show Uint8List;
-/// import 'dart:convert' show utf8;
-/// import 'package:webcrypto/webcrypto.dart';
-///
-/// Future<void> main() async {
-///   // Generate a public / private key-pair.
-///   final keyPair = await RsaOaepPrivateKey.generateKey(
-///     4096,
-///     BigInt.from(65537),
-///     Hash.sha256,
-///   );
-///
-///   // Generate a 256 bit symmetric key
-///   final secretKeyToBeShared = await AesGcmSecretKey.generateKey(256);
-///
-///   // Using publicKey Bob can encrypt secretKeyToBeShared, such that it can
-///   // only be decrypted with the private key.
-///   final encryptedRawKey = await keyPair.publicKey.encryptBytes(
-///     await secretKeyToBeShared.exportRawKey(),
-///     label: 'shared-key',
-///   );
-///
-///   // Given privateKey and encryptedRawKey Alice can decrypt the shared key.
-///   final sharedRawSecretKey = await keyPair.privateKey.decryptBytes(
-///     encryptedRawKey,
-///     label: 'shared-key',
-///   );
-///   final sharedSecretKey = await AesGcmSecretKey.importRaw(sharedRawSecretKey);
-///   // Now both Alice and Bob share a secret key.
-/// }
-/// ```
+/// {@example /example/webcrypto/rsa_oaep/rsa_oaep.dart#example}
 /// {@endtemplate}
 ///
 /// {@template RSAES-OAEP-message-size-limit}
@@ -139,25 +108,7 @@ final class RsaOaepPrivateKey {
   /// {@macro importJsonWebKey:throws-FormatException-if-jwk}
   ///
   /// **Example**
-  /// ```dart
-  /// import 'package:webcrypto/webcrypto.dart';
-  /// import 'dart:convert' show jsonEncode, jsonDecode;
-  ///
-  /// Future<void> main() async {
-  ///   // JSON Web Key as a string containing JSON.
-  ///   final jwk = '{"kty": "RSA", "alg": "RSA-OAEP-256", ...}';
-  ///
-  ///   // Import private key from decoded JSON.
-  ///   final privateKey = await RsaOaepPrivateKey.importJsonWebKey(
-  ///     jsonDecode(jwk),
-  ///     Hash.sha256, // Must match the hash used the JWK key "alg"
-  ///   );
-  ///
-  ///   // Export the key (print it in same format as it was given).
-  ///   Map<String, dynamic> keyData = await privateKey.exportJsonWebKey();
-  ///   print(jsonEncode(keyData));
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/rsa_oaep/import_private_json_web_key.dart#example}
   ///
   /// {@macro RSA-importJsonWebKey:use-key_ops}
   ///
@@ -179,51 +130,7 @@ final class RsaOaepPrivateKey {
   /// {@macro RSA-generateKey:modulusLength-publicExponent-hash}
   ///
   /// **Example**
-  /// ```dart
-  /// import 'dart:convert' show utf8;
-  /// import 'package:webcrypto/webcrypto.dart';
-  /// import 'package:pem/pem.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Generate a key-pair.
-  ///   final keyPair = await RsaOaepPrivateKey.generateKey(
-  ///     4096,
-  ///     BigInt.from(65537),
-  ///     Hash.sha256,
-  ///   );
-  ///
-  ///   // Export public, so Bob can use it
-  ///   final spkiPublicKey = await keyPair.publicKey.exportSpkiKey();
-  ///   final pemPublicKey = PemCodec(PemLabel.publicKey).encode(spkiPublicKey);
-  ///   print(pemPublicKey); // print key in PEM format: -----BEGIN PUBLIC KEY....
-  ///   // Alice sends pemPublicKey to Bob
-  ///
-  ///   // Bob can generate a 256 bit symmetric secret key
-  ///   final secretKeyToBeShared = await AesGcmSecretKey.generateKey(256);
-  ///
-  ///   // Using publicKey Bob can encrypt secretKeyToBeShared, such that it can
-  ///   // only be decrypted with the private key.
-  ///   final publicKey = RsaOaepPublicKey.importSpki(
-  ///     PemCodec(PemLabel.publicKey).decode(pemPublicKey),
-  ///     Hash.sha256,
-  ///   )
-  ///   final encryptedRawKey = await publicKey.encryptBytes(
-  ///     await secretKeyToBeShared.exportRawKey(),
-  ///     label: 'shared-key',
-  ///   );
-  ///   // Bob sends Alice: encryptedRawKey
-  ///
-  ///   // Given privateKey and encryptedRawKey Alice can decrypt the shared key.
-  ///   final sharedRawSecretKey = await keyPair.privateKey.decryptBytes(
-  ///     encryptedRawKey,
-  ///     label: 'shared-key',
-  ///   );
-  ///   final sharedSecretKey = await AesGcmSecretKey.importRaw(
-  ///     sharedRawSecretKey,
-  ///   );
-  ///   // Now both Alice and Bob share a secret key.
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/rsa_oaep/generate_key.dart#example}
   static Future<KeyPair<RsaOaepPrivateKey, RsaOaepPublicKey>> generateKey(
     int modulusLength,
     BigInt publicExponent,
@@ -247,40 +154,7 @@ final class RsaOaepPrivateKey {
   /// for more information about usages for [label].
   ///
   /// **Example**
-  /// ```dart
-  /// import 'dart:convert' show utf8;
-  /// import 'package:webcrypto/webcrypto.dart';
-  /// import 'package:pem/pem.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Generate a key-pair.
-  ///   final keyPair = await RsaOaepPrivateKey.generateKey(
-  ///     4096,
-  ///     BigInt.from(65537),
-  ///     Hash.sha256,
-  ///   );
-  ///   // Alice sends keyPair.publicKey to Bob
-  ///
-  ///   // Bob can generate a 256 bit symmetric secret key
-  ///   final secretKeyToBeShared = await AesGcmSecretKey.generateKey(256);
-  ///
-  ///   // Using the public key Bob can encrypt secretKeyToBeShared, such that it
-  ///   // can only be decrypted with the private key.
-  ///   final encryptedRawKey = await keyPair.publicKey.encryptBytes(
-  ///     await secretKeyToBeShared.exportRawKey(),
-  ///   );
-  ///   // Bob sends Alice: encryptedRawKey
-  ///
-  ///   // Given privateKey and encryptedRawKey Alice can decrypt the shared key.
-  ///   final sharedRawSecretKey = await keyPair.privateKey.decryptBytes(
-  ///     encryptedRawKey,
-  ///   );
-  ///   final sharedSecretKey = await AesGcmSecretKey.importRaw(
-  ///     sharedRawSecretKey,
-  ///   );
-  ///   // Now both Alice and Bob share a secret key.
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/rsa_oaep/decrypt_bytes.dart#example}
   Future<Uint8List> decryptBytes(List<int> data, {List<int>? label}) =>
       _impl.decryptBytes(data, label: label);
 
@@ -290,27 +164,7 @@ final class RsaOaepPrivateKey {
   /// [RFC 5208][1] as a list of bytes.
   ///
   /// **Example**
-  /// ```dart
-  /// import 'package:webcrypto/webcrypto.dart';
-  /// import 'package:pem/pem.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Generate a key-pair.
-  ///   final keyPair = await RsaOaepPrivateKey.generateKey(
-  ///     4096,
-  ///     BigInt.from(65537),
-  ///     Hash.sha256,
-  ///   );
-  ///
-  ///   // Export the private key.
-  ///   final rawPrivateKey = await keyPair.privateKey.exportPkcs8Key();
-  ///
-  ///   // Private keys are often encoded as PEM.
-  ///   // This encodes the key in base64 and wraps it with:
-  ///   // '-----BEGIN PRIVATE KEY----'...
-  ///   print(PemCodec(PemLabel.privateKey).encode(rawPrivateKey));
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/rsa_oaep/export_pkcs8_key.dart#example}
   ///
   /// [1]: https://www.rfc-editor.org/rfc/rfc5208
   Future<Uint8List> exportPkcs8Key() => _impl.exportPkcs8Key();
@@ -320,27 +174,7 @@ final class RsaOaepPrivateKey {
   /// {@macro exportJsonWebKey:returns}
   ///
   /// **Example**
-  /// ```dart
-  /// import 'package:webcrypto/webcrypto.dart';
-  /// import 'dart:convert' show jsonEncode;
-  ///
-  /// Future<void> main() async {
-  ///   // Generate a key-pair.
-  ///   final keyPair = await RsaOaepPrivateKey.generateKey(
-  ///     4096,
-  ///     BigInt.from(65537),
-  ///     Hash.sha256,
-  ///   );
-  ///
-  ///   // Export the private key.
-  ///   final jwk = await keyPair.privateKey.exportJsonWebKey();
-  ///
-  ///   // The Map returned by `exportJsonWebKey()` can be converted to JSON with
-  ///   // `jsonEncode` from `dart:convert`, this will print something like:
-  ///   // {"kty": "RSA", "alg": "RSA-OAEP-256", ...}
-  ///   print(jsonEncode(jwk));
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/rsa_oaep/export_private_json_web_key.dart#example}
   ///
   /// [1]: https://www.rfc-editor.org/rfc/rfc7517
   Future<Map<String, dynamic>> exportJsonWebKey() => _impl.exportJsonWebKey();
@@ -385,30 +219,7 @@ final class RsaOaepPublicKey {
   /// {@macro RSA-importKey:throws-FormatException-if-KeyData}
   ///
   /// **Example**
-  /// ```dart
-  /// import 'package:webcrypto/webcrypto.dart';
-  /// import 'package:pem/pem.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Read key data from PEM encoded block. This will remove the
-  ///   // '----BEGIN...' padding, decode base64 and return encoded bytes.
-  ///   List<int> keyData = PemCodec(PemLabel.publicKey).decode("""
-  ///     -----BEGIN PUBLIC KEY-----
-  ///     MIGEAgEAMBAGByqG...
-  ///     -----END PUBLIC KEY-----
-  ///   """);
-  ///
-  ///   // Import public key from binary PEM decoded data.
-  ///   final publicKey = await RsaOaepPublicKey.importSpkiKey(
-  ///     keyData,
-  ///     Hash.sha256,
-  ///   );
-  ///
-  ///   // Export the key again (print it in same format as it was given).
-  ///   List<int> rawKeyData = await publicKey.exportSpkiKey();
-  ///   print(PemCodec(PemLabel.publicKey).encode(rawKeyData));
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/rsa_oaep/import_spki_key.dart#example}
   ///
   /// [1]: https://www.rfc-editor.org/rfc/rfc5280
   static Future<RsaOaepPublicKey> importSpkiKey(
@@ -435,25 +246,7 @@ final class RsaOaepPublicKey {
   /// {@macro importJsonWebKey:throws-FormatException-if-jwk}
   ///
   /// **Example**
-  /// ```dart
-  /// import 'package:webcrypto/webcrypto.dart';
-  /// import 'dart:convert' show jsonEncode, jsonDecode;
-  ///
-  /// Future<void> main() async {
-  ///   // JSON Web Key as a string containing JSON.
-  ///   final jwk = '{"kty": "RSA", "alg": "RSA-OAEP-256", ...}';
-  ///
-  ///   // Import public key from decoded JSON.
-  ///   final publicKey = await RsaOaepPublicKey.importJsonWebKey(
-  ///     jsonDecode(jwk),
-  ///     Hash.sha256, // Must match the hash used the JWK key "alg"
-  ///   );
-  ///
-  ///   // Export the key (print it in same format as it was given).
-  ///   Map<String, dynamic> keyData = await publicKey.exportJsonWebKey();
-  ///   print(jsonEncode(keyData));
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/rsa_oaep/import_public_json_web_key.dart#example}
   ///
   /// {@macro RSA-importJsonWebKey:use-key_ops}
   ///
@@ -492,42 +285,7 @@ final class RsaOaepPublicKey {
   /// is used to encrypt/decrypt larger messages.
   ///
   /// **Example**
-  /// ```dart
-  /// import 'dart:convert' show utf8;
-  /// import 'package:webcrypto/webcrypto.dart';
-  /// import 'package:pem/pem.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Generate a key-pair.
-  ///   final keyPair = await RsaOaepPrivateKey.generateKey(
-  ///     4096,
-  ///     BigInt.from(65537),
-  ///     Hash.sha256,
-  ///   );
-  ///   // Alice sends keyPair.publicKey to Bob
-  ///
-  ///   // Bob can generate a 256 bit symmetric secret key
-  ///   final secretKeyToBeShared = await AesGcmSecretKey.generateKey(256);
-  ///
-  ///   // Using the public key Bob can encrypt secretKeyToBeShared, such that it
-  ///   // can only be decrypted with the private key.
-  ///   final encryptedRawKey = await keyPair.publicKey.encryptBytes(
-  ///     await secretKeyToBeShared.exportRawKey(),
-  ///     label: 'shared-key-exchange',
-  ///   );
-  ///   // Bob sends Alice: encryptedRawKey
-  ///
-  ///   // Given privateKey and encryptedRawKey Alice can decrypt the shared key.
-  ///   final sharedRawSecretKey = await keyPair.privateKey.decryptBytes(
-  ///     encryptedRawKey,
-  ///     label: 'shared-key-exchange',
-  ///   );
-  ///   final sharedSecretKey = await AesGcmSecretKey.importRaw(
-  ///     sharedRawSecretKey,
-  ///   );
-  ///   // Now both Alice and Bob share a secret key.
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/rsa_oaep/encrypt_bytes.dart#example}
   ///
   /// [1]: https://www.shoup.net/papers/iso-2_1.pdf
   // Note: A decent explanation of the [label] is available in:
@@ -546,27 +304,7 @@ final class RsaOaepPublicKey {
   /// in [RFC 5280][1] as a list of bytes.
   ///
   /// **Example**
-  /// ```dart
-  /// import 'package:webcrypto/webcrypto.dart';
-  /// import 'package:pem/pem.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Generate a key-pair.
-  ///   final keyPair = await RsaOaepPrivateKey.generateKey(
-  ///     4096,
-  ///     BigInt.from(65537),
-  ///     Hash.sha256,
-  ///   );
-  ///
-  ///   // Export the public key.
-  ///   final rawPublicKey = await keyPair.publicKey.exportSpkiKey();
-  ///
-  ///   // Public keys are often encoded as PEM.
-  ///   // This encode the key in base64 and wraps it with:
-  ///   // '-----BEGIN PUBLIC KEY-----'...
-  ///   print(PemCodec(PemLabel.publicKey).encode(rawPublicKey));
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/rsa_oaep/export_spki_key.dart#example}
   ///
   /// [1]: https://www.rfc-editor.org/rfc/rfc5280
   Future<Uint8List> exportSpkiKey() => _impl.exportSpkiKey();
@@ -576,27 +314,7 @@ final class RsaOaepPublicKey {
   /// {@macro exportJsonWebKey:returns}
   ///
   /// **Example**
-  /// ```dart
-  /// import 'package:webcrypto/webcrypto.dart';
-  /// import 'dart:convert' show jsonEncode;
-  ///
-  /// Future<void> main() async {
-  ///   // Generate a key-pair.
-  ///   final keyPair = await RsaOaepPrivateKey.generateKey(
-  ///     4096,
-  ///     BigInt.from(65537),
-  ///     Hash.sha256,
-  ///   );
-  ///
-  ///   // Export the public key.
-  ///   final jwk = await keyPair.publicKey.exportJsonWebKey();
-  ///
-  ///   // The Map returned by `exportJsonWebKey()` can be converted to JSON with
-  ///   // `jsonEncode` from `dart:convert`, this will print something like:
-  ///   // {"kty": "RSA", "alg": "RSA-OAEP-256", ...}
-  ///   print(jsonEncode(jwk));
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/rsa_oaep/export_public_json_web_key.dart#example}
   ///
   /// [1]: https://www.rfc-editor.org/rfc/rfc7517
   Future<Map<String, dynamic>> exportJsonWebKey() => _impl.exportJsonWebKey();
