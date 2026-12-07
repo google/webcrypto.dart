@@ -146,7 +146,7 @@ final class _HmacSecretKeyImpl implements HmacSecretKeyImpl {
 
   @override
   Future<Uint8List> signStream(Stream<List<int>> data) {
-    return BoringArena.using((scope) async {
+    return _arena((scope) async {
       final ctx = scope.create(ssl.HMAC_CTX_new, ssl.HMAC_CTX_free);
       _checkOpIsOne(
         ssl.HMAC_Init_ex(
@@ -160,6 +160,7 @@ final class _HmacSecretKeyImpl implements HmacSecretKeyImpl {
 
       await _streamToUpdate(data, ctx, ssl.HMAC_Update);
 
+      ssl.ERR_clear_error();
       final size = ssl.HMAC_size(ctx);
       _checkOp(size > 0);
       final psize = scope<ffi.UnsignedInt>();
@@ -180,7 +181,7 @@ final class _HmacSecretKeyImpl implements HmacSecretKeyImpl {
     if (signature.length != other.length) {
       return false;
     }
-    return BoringArena.using((scope) {
+    return _arena((scope) {
       final cmp = ssl.CRYPTO_memcmp(
         scope.copyBytes(signature),
         scope.copyBytes(other),

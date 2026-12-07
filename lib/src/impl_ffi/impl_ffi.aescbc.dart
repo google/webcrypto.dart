@@ -35,6 +35,7 @@ Stream<Uint8List> _aesCbcEncryptOrDecrypt(
 ) {
   return BoringArena.stream((scope) async* {
     assert(key.length == 16 || key.length == 32);
+    ssl.ERR_clear_error();
     final cipher = key.length == 16
         ? ssl.EVP_aes_128_cbc()
         : ssl.EVP_aes_256_cbc();
@@ -78,6 +79,7 @@ Stream<Uint8List> _aesCbcEncryptOrDecrypt(
         final N = math.min(data.length - offset, bufSize);
         inData.setAll(0, data.skip(offset).take(N));
 
+        ssl.ERR_clear_error();
         _checkOpIsOne(ssl.EVP_CipherUpdate(ctx, outBuf, outLen, inBuf, N));
         if (outLen.value > 0) {
           yield outData.sublist(0, outLen.value);
@@ -86,6 +88,7 @@ Stream<Uint8List> _aesCbcEncryptOrDecrypt(
       }
     }
     // Output final block
+    ssl.ERR_clear_error();
     _checkOpIsOne(ssl.EVP_CipherFinal_ex(ctx, outBuf, outLen));
     if (outLen.value > 0) {
       yield outData.sublist(0, outLen.value);
