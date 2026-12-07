@@ -1,3 +1,13 @@
+# 0.6.3
+* Switched native platforms to use `package:boring` (`^0.5.0`, requiring Dart
+  `^3.13.3`) for BoringSSL native assets and FFI bindings instead of vendoring
+  and compiling BoringSSL directly. Prebuilt libraries are downloaded by default
+  (requiring glibc 2.34 or later on Linux, or `buildMode: checkout` to build
+  from source), and release builds tree-shake unused BoringSSL symbols when a C
+  toolchain is available.
+* Fixed native operations reporting stale BoringSSL errors left on the shared
+  error queue by other code.
+
 # 0.6.2
 * Fixed incorrect RSA public exponents during native key generation on
   32-bit platforms.
