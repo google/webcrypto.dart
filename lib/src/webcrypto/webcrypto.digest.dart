@@ -46,28 +46,7 @@ abstract final class Hash {
   /// Compute a cryptographic hash-sum of [data] stream using this [Hash].
   ///
   /// **Example**
-  /// ```dart
-  /// import 'dart:io' show File;
-  /// import 'dart:convert' show base64;
-  /// import 'package:webcrypto/webcrypto.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Pick a file to hash.
-  ///   String fileToHash = '/etc/passwd';
-  ///
-  ///   // Compute hash of fileToHash with sha-256
-  ///   List<int> hash;
-  ///   final stream = File(fileToHash).openRead();
-  ///   try {
-  ///     hash = await Hash.sha256.digestStream(stream);
-  ///   } finally {
-  ///     await stream.close(); // always close the stream
-  ///   }
-  ///
-  ///   // Print the base64 encoded hash
-  ///   print(base64.encode(hash));
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/hash/digest_stream.dart#example}
   Future<Uint8List> digestStream(Stream<List<int>> data) =>
       _impl.digestStream(data);
 
@@ -77,21 +56,7 @@ abstract final class Hash {
   /// cryptographic applications.
   ///
   /// **Example**
-  /// ```dart
-  /// import 'dart:convert' show base64, utf8;
-  /// import 'package:webcrypto/webcrypto.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Convert 'hello world' to a byte array
-  ///   final bytesToHash = utf8.encode('hello world');
-  ///
-  ///   // Compute hash of bytesToHash with sha-256
-  ///   List<int> hash = await Hash.sha256.digestBytes(bytesToHash);
-  ///
-  ///   // Print the base64 encoded hash
-  ///   print(base64.encode(hash));
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/hash/sha1.dart#example}
   ///
   /// [1]: https://doi.org/10.6028/NIST.FIPS.180-4
   static const Hash sha1 = _Sha1();
@@ -99,21 +64,7 @@ abstract final class Hash {
   /// SHA-256 as specified in [FIPS PUB 180-4][1].
   ///
   /// **Example**
-  /// ```dart
-  /// import 'dart:convert' show base64, utf8;
-  /// import 'package:webcrypto/webcrypto.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Convert 'hello world' to a byte array
-  ///   final bytesToHash = utf8.encode('hello world');
-  ///
-  ///   // Compute hash of bytesToHash with sha-256
-  ///   List<int> hash = await Hash.sha256.digestBytes(bytesToHash);
-  ///
-  ///   // Print the base64 encoded hash
-  ///   print(base64.encode(hash));
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/hash/sha256.dart#example}
   ///
   /// [1]: https://doi.org/10.6028/NIST.FIPS.180-4
   static const Hash sha256 = _Sha256();
@@ -121,21 +72,7 @@ abstract final class Hash {
   /// SHA-384 as specified in [FIPS PUB 180-4][1].
   ///
   /// **Example**
-  /// ```dart
-  /// import 'dart:convert' show base64, utf8;
-  /// import 'package:webcrypto/webcrypto.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Convert 'hello world' to a byte array
-  ///   final bytesToHash = utf8.encode('hello world');
-  ///
-  ///   // Compute hash of bytesToHash with sha-384
-  ///   List<int> hash = await Hash.sha384.digestBytes(bytesToHash);
-  ///
-  ///   // Print the base64 encoded hash
-  ///   print(base64.encode(hash));
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/hash/sha384.dart#example}
   ///
   /// [1]: https://doi.org/10.6028/NIST.FIPS.180-4
   static const Hash sha384 = _Sha384();
@@ -143,21 +80,7 @@ abstract final class Hash {
   /// SHA-512 as specified in [FIPS PUB 180-4][1].
   ///
   /// **Example**
-  /// ```dart
-  /// import 'dart:convert' show base64, utf8;
-  /// import 'package:webcrypto/webcrypto.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Convert 'hello world' to a byte array
-  ///   final bytesToHash = utf8.encode('hello world');
-  ///
-  ///   // Compute hash of bytesToHash with sha-512
-  ///   List<int> hash = await Hash.sha512.digestBytes(bytesToHash);
-  ///
-  ///   // Print the base64 encoded hash
-  ///   print(base64.encode(hash));
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/hash/sha512.dart#example}
   ///
   /// [1]: https://doi.org/10.6028/NIST.FIPS.180-4
   static const Hash sha512 = _Sha512();

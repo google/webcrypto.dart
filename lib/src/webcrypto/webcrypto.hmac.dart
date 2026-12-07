@@ -27,25 +27,7 @@ part of 'webcrypto.dart';
 /// A random key can also be generated using [HmacSecretKey.generateKey].
 ///
 /// **Example**
-/// ```dart
-/// import 'package:webcrypto/webcrypto.dart';
-/// import 'dart:convert';
-///
-/// Future<void> main() async {
-///   // Generate an HMAC secret key using SHA-256 hash algorithm.
-///   final key = await HmacSecretKey.generateKey(Hash.sha256);
-///
-///   // Sign the message.
-///   final signature = await key.signBytes(utf8.encode('Hello World!'));
-///
-///   // Verify the signature.
-///   final verified = await key.verifyBytes(signature, utf8.encode('Hello World!'));
-///   assert(verified == true, 'Signature should be valid');
-///
-///  // Export the key as a JSON Web Key.
-///  final jwk = await key.exportJsonWebKey();
-/// }
-/// ```
+/// {@example /example/webcrypto/hmac/hmac.dart#example}
 ///
 /// [1]: https://doi.org/10.6028/NIST.FIPS.180-4
 ///
@@ -126,25 +108,7 @@ final class HmacSecretKey {
   /// {@macro importJsonWebKey:throws-FormatException-if-jwk}
   ///
   /// **Example**
-  /// ```dart
-  /// import 'package:webcrypto/webcrypto.dart';
-  /// import 'dart:convert' show jsonEncode, jsonDecode;
-  ///
-  /// Future<void> main() async {
-  ///   // JSON Web Key as a string containing JSON.
-  ///   final jwk = '{"kty": "oct", "alg": "HS256", "k": ...}';
-  ///
-  ///   // Import secret key from decoded JSON.
-  ///   final key = await HmacSecretKey.importJsonWebKey(
-  ///     jsonDecode(jwk),
-  ///     Hash.sha256, // Must match the hash used the JWK key "alg"
-  ///   );
-  ///
-  ///   // Export the key (print it in same format as it was given).
-  ///   Map<String, dynamic> keyData = await key.exportJsonWebKey();
-  ///   print(jsonEncode(keyData));
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/hmac/import_json_web_key.dart#example}
   ///
   /// [1]: https://www.rfc-editor.org/rfc/rfc7517
   static Future<HmacSecretKey> importJsonWebKey(
@@ -177,14 +141,7 @@ final class HmacSecretKey {
   /// algorithm given in [hash].
   ///
   /// **Example**
-  /// ```dart
-  /// import 'package:webcrypto/webcrypto.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Generate a new random HMAC secret key.
-  ///   final key = await HmacSecretKey.generateKey(Hash.sha256);
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/hmac/generate_key.dart#example}
   static Future<HmacSecretKey> generateKey(Hash hash, {int? length}) async {
     if (length != null && length <= 0) {
       throw ArgumentError.value(length, 'length', 'must be positive');
@@ -207,23 +164,7 @@ final class HmacSecretKey {
   /// and secret key material held by this [HmacSecretKey].
   ///
   /// **Example**
-  /// ```dart
-  /// import 'dart:convert' show base64, utf8;
-  /// import 'package:webcrypto/webcrypto.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Generate an HmacSecretKey.
-  ///   final key = await HmacSecretKey.generateKey(Hash.sha256);
-  ///
-  ///   String stringToSign = 'example-string-to-signed';
-  ///
-  ///   // Compute signature.
-  ///   final signature = await key.signBytes(utf8.encode(stringToSign));
-  ///
-  ///   // Print as base64
-  ///   print(base64.encode(signature));
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/hmac/sign_bytes.dart#example}
   ///
   /// {@template HMAC-sign:do-not-validate-using-sign}
   /// This method should not be used for **validating** other signatures by
@@ -242,25 +183,7 @@ final class HmacSecretKey {
   /// and secret key material held by this [HmacSecretKey].
   ///
   /// **Example**
-  /// ```dart
-  /// import 'dart:convert' show base64, utf8;
-  /// import 'package:webcrypto/webcrypto.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Generate an HmacSecretKey.
-  ///   final key = await HmacSecretKey.generateKey(Hash.sha256);
-  ///
-  ///   String stringToSign = 'example-string-to-signed';
-  ///
-  ///   // Compute signature.
-  ///   final signature = await key.signStream(Stream.fromIterable([
-  ///     utf8.encode(stringToSign),
-  ///   ]));
-  ///
-  ///   // Print as base64
-  ///   print(base64.encode(signature));
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/hmac/sign_stream.dart#example}
   ///
   /// {@macro HMAC-sign:do-not-validate-using-sign}
   Future<Uint8List> signStream(Stream<List<int>> data) =>
@@ -281,27 +204,7 @@ final class HmacSecretKey {
   /// {@endtemplate}
   ///
   /// **Example**
-  /// ```dart
-  /// import 'dart:convert' show base64, utf8;
-  /// import 'package:webcrypto/webcrypto.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Generate an HmacSecretKey.
-  ///   final key = await HmacSecretKey.generateKey(Hash.sha256);
-  ///
-  ///   String stringToSign = 'example-string-to-signed';
-  ///
-  ///   // Compute signature.
-  ///   final signature = await key.signBytes(utf8.encode(stringToSign));
-  ///
-  ///   // Verify signature.
-  ///   final result = await key.verifyBytes(
-  ///     signature,
-  ///     utf8.encode(stringToSign),
-  ///   );
-  ///   assert(result == true, 'this signature should be valid');
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/hmac/verify_bytes.dart#example}
   Future<bool> verifyBytes(List<int> signature, List<int> data) =>
       _impl.verifyBytes(signature, data);
 
@@ -314,28 +217,7 @@ final class HmacSecretKey {
   /// {@macro HMAC-verify:do-not-validate-using-sign}
   ///
   /// **Example**
-  /// ```dart
-  /// import 'dart:convert' show base64, utf8;
-  /// import 'package:webcrypto/webcrypto.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Generate an HmacSecretKey.
-  ///   final key = await HmacSecretKey.generateKey(Hash.sha256);
-  ///
-  ///   String stringToSign = 'example-string-to-signed';
-  ///
-  ///   // Compute signature.
-  ///   final signature = await key.signBytes(Stream.fromIterable([
-  ///     utf8.encode(stringToSign),
-  ///   ]));
-  ///
-  ///   // Verify signature.
-  ///   final result = await key.verifyStream(signature, Stream.fromIterable([
-  ///     utf8.encode(stringToSign),
-  ///   ]));
-  ///   assert(result == true, 'this signature should be valid');
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/hmac/verify_stream.dart#example}
   Future<bool> verifyStream(List<int> signature, Stream<List<int>> data) =>
       _impl.verifyStream(signature, data);
 
@@ -345,23 +227,7 @@ final class HmacSecretKey {
   /// [Hash] hash algorithm used.
   ///
   /// **Example**
-  /// ```dart
-  /// import 'package:webcrypto/webcrypto.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Generate a new random HMAC secret key.
-  ///   final key = await HmacSecretKey.generateKey(Hash.sha256);
-  ///
-  ///   // Extract the secret key.
-  ///   final secretBytes = await key.exportRawKey();
-  ///
-  ///   // Print the key as base64
-  ///   print(base64.encode(secretBytes));
-  ///
-  ///   // If we wanted to we could import the key as follows:
-  ///   // key = await HmacSecretKey.importRawKey(secretBytes, Hash.sha256);
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/hmac/export_raw_key.dart#example}
   Future<Uint8List> exportRawKey() => _impl.exportRawKey();
 
   /// Export [HmacSecretKey] as [JSON Web Key][1].
@@ -369,23 +235,7 @@ final class HmacSecretKey {
   /// {@macro exportJsonWebKey:returns}
   ///
   /// **Example**
-  /// ```dart
-  /// import 'package:webcrypto/webcrypto.dart';
-  /// import 'dart:convert' show jsonEncode;
-  ///
-  /// Future<void> main() async {
-  ///   // Generate a new random HMAC secret key.
-  ///   final key = await HmacSecretKey.generateKey(Hash.sha256);
-  ///
-  ///   // Export the secret key.
-  ///   final jwk = await key.exportJsonWebKey();
-  ///
-  ///   // The Map returned by `exportJsonWebKey()` can be converted to JSON with
-  ///   // `jsonEncode` from `dart:convert`, this will print something like:
-  ///   // {"kty": "oct", "alg": "HS256", "k": ...}
-  ///   print(jsonEncode(jwk));
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/hmac/export_json_web_key.dart#example}
   ///
   /// [1]: https://www.rfc-editor.org/rfc/rfc7517
   Future<Map<String, dynamic>> exportJsonWebKey() => _impl.exportJsonWebKey();

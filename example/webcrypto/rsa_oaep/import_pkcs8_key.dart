@@ -15,19 +15,21 @@
 // ignore_for_file: avoid_print
 
 // #region example
-import 'package:webcrypto/webcrypto.dart';
 import 'package:pem/pem.dart';
+import 'package:webcrypto/webcrypto.dart';
 
 Future<void> main() async {
-  // Read key data from PEM encoded block. This will remove the
-  // '----BEGIN...' padding, decode base64 and return encoded bytes.
-  List<int> keyData = PemCodec(PemLabel.privateKey).decode("""
-    -----BEGIN PRIVATE KEY-----
-    MIGEAgEAMBAGByqG...
-    -----END PRIVATE KEY-----
-  """);
+  // Generate a demo key and encode it as PEM.
+  final keyPair = await RsaOaepPrivateKey.generateKey(
+    4096,
+    BigInt.from(65537),
+    Hash.sha256,
+  );
+  final pem = PemCodec(PemLabel.privateKey);
+  final encoded = pem.encode(await keyPair.privateKey.exportPkcs8Key());
 
-  // Import private key from binary PEM decoded data.
+  // Decode the PEM block, then import the resulting PKCS #8 bytes.
+  List<int> keyData = pem.decode(encoded);
   final privateKey = await RsaOaepPrivateKey.importPkcs8Key(
     keyData,
     Hash.sha256,
@@ -35,7 +37,7 @@ Future<void> main() async {
 
   // Export the key again (print it in same format as it was given).
   List<int> rawKeyData = await privateKey.exportPkcs8Key();
-  print(PemCodec(PemLabel.privateKey).encode(rawKeyData));
+  print(pem.encode(rawKeyData));
 }
 
 // #endregion

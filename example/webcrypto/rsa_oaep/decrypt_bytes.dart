@@ -1,0 +1,53 @@
+// Copyright 2026 Google LLC
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//      http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+// #region example
+import 'dart:convert' show base64;
+
+import 'package:webcrypto/webcrypto.dart';
+
+Future<void> main() async {
+  // Generate a key-pair.
+  final keyPair = await RsaOaepPrivateKey.generateKey(
+    4096,
+    BigInt.from(65537),
+    Hash.sha256,
+  );
+  // Alice sends keyPair.publicKey to Bob
+
+  // Bob can generate a 256 bit symmetric secret key
+  final secretKeyToBeShared = await AesGcmSecretKey.generateKey(256);
+
+  // Using the public key Bob can encrypt secretKeyToBeShared, such that it
+  // can only be decrypted with the private key.
+  final encryptedRawKey = await keyPair.publicKey.encryptBytes(
+    await secretKeyToBeShared.exportRawKey(),
+  );
+  // Bob sends Alice: encryptedRawKey
+
+  // Given privateKey and encryptedRawKey Alice can decrypt the shared key.
+  final sharedRawSecretKey = await keyPair.privateKey.decryptBytes(
+    encryptedRawKey,
+  );
+  final sharedSecretKey = await AesGcmSecretKey.importRawKey(
+    sharedRawSecretKey,
+  );
+  // Now both Alice and Bob share a secret key.
+  assert(
+    base64.encode(await sharedSecretKey.exportRawKey()) ==
+        base64.encode(await secretKeyToBeShared.exportRawKey()),
+  );
+}
+
+// #endregion

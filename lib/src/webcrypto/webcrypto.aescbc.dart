@@ -76,22 +76,7 @@ final class AesCbcSecretKey {
   /// {@macro importJsonWebKey:throws-FormatException-if-jwk}
   ///
   /// **Example**
-  /// ```dart
-  /// import 'dart:convert' show jsonEncode, jsonDecode;
-  /// import 'package:webcrypto/webcrypto.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // JSON Web Key as a string containing JSON.
-  ///   final jwk = '{"kty": "oct", "alg": "A256CBC", "k": ...}';
-  ///
-  ///   // Import secret key from decoded JSON.
-  ///   final key = await AesCbcSecretKey.importJsonWebKey(jsonDecode(jwk));
-  ///
-  ///   // Export the key (print it in same format as it was given).
-  ///   Map<String, dynamic> keyData = await key.exportJsonWebKey();
-  ///   print(jsonEncode(keyData));
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/aes_cbc/import_json_web_key.dart#example}
   ///
   /// [1]: https://www.rfc-editor.org/rfc/rfc7517
   // TODO: Decide if we want restrictions on "use" property" (we probably have it on web, if we don't strip it)
@@ -113,14 +98,7 @@ final class AesCbcSecretKey {
   /// {@macro AES:no-support-for-AES-192}
   ///
   /// **Example**
-  /// ```dart
-  /// import 'package:webcrypto/webcrypto.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Generate a new random AES-CBC secret key for AES-256.
-  ///   final key = await AesCbcSecretKey.generate(256);
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/aes_cbc/generate_key.dart#example}
   static Future<AesCbcSecretKey> generateKey(int length) async {
     _checkAesKeyLength(length);
     final impl = await webCryptImpl.aesCbcSecretKey.generateKey(length);
@@ -147,26 +125,7 @@ final class AesCbcSecretKey {
   ///
   /// {@template AesCbcSecretKey-encryptBytes/decryptBytes:example}
   /// **Example**
-  /// ```dart
-  /// import 'dart:convert' show utf8;
-  /// import 'dart:typed_data' show Uint8List;
-  /// import 'package:webcrypto/webcrypto.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Generate a new random AES-CBC secret key for AES-256.
-  ///   final k = await AesCbcSecretKey.generate(256);
-  ///
-  ///   // Use a unique IV for each message.
-  ///   final iv = Uint8List(16);
-  ///   fillRandomBytes(iv);
-  ///
-  ///   // Encrypt a message
-  ///   final c = await k.encryptBytes(utf8.encode('hello world'), iv);
-  ///
-  ///   // Decrypt message (requires the same iv)
-  ///   print(utf8.decode(await k.decryptBytes(c, iv))); // hello world
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/aes_cbc/encrypt_bytes.dart#example}
   /// {@endtemplate}
   ///
   /// [1]: https://csrc.nist.gov/publications/detail/sp/800-38a/final
@@ -182,38 +141,7 @@ final class AesCbcSecretKey {
   ///
   /// {@template AesCbcSecretKey-encryptStream/decryptStream:example}
   /// **Example**
-  /// ```dart
-  /// import 'dart:io' show File;
-  /// import 'dart:convert' show utf8;
-  /// import 'dart:typed_data' show Uint8List;
-  /// import 'package:async/async.dart' show collectBytes;
-  /// import 'package:webcrypto/webcrypto.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Generate a new random AES-CBC secret key for AES-256.
-  ///   final k = await AesCbcSecretKey.generate(256);
-  ///
-  ///   // Use a unique IV for each message.
-  ///   final iv = Uint8List(16);
-  ///   fillRandomBytes(iv);
-  ///
-  ///   // Encrypt a message from file and write to file
-  ///   final inputFile = File('message.txt');
-  ///   final encryptedFile = File('encrypted-message.binary');
-  ///   final c = await k.encryptStream(
-  ///     inputFile.openRead(),
-  ///     iv,
-  ///   ).pipe(encryptedFile.openWrite());
-  ///
-  ///   // Decrypt message (requires the same iv)
-  ///   final decryptedBytes = await collectBytes(k.decryptStream(
-  ///     encryptedFile.openRead(),
-  ///     iv, // same iv as used for encryption
-  ///   ));
-  ///   // decryptedBytes should be equal to contents of inputFile
-  ///   assert(utf8.decode(decryptedBytes) == inputFile.readAsStringSync());
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/aes_cbc/encrypt_stream.dart#example}
   /// {@endtemplate}
   ///
   /// [1]: https://csrc.nist.gov/publications/detail/sp/800-38a/final
@@ -261,23 +189,7 @@ final class AesCbcSecretKey {
   /// This returns raw bytes making up the secret key.
   ///
   /// **Example**
-  /// ```dart
-  /// import 'package:webcrypto/webcrypto.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Generate a new random AES-256 secret key.
-  ///   final key = await AesCbcSecretKey.generate(256);
-  ///
-  ///   // Extract the secret key.
-  ///   final secretBytes = await key.exportRawKey();
-  ///
-  ///   // Print the key as base64
-  ///   print(base64.encode(secretBytes));
-  ///
-  ///   // If we wanted to we could import the key as follows:
-  ///   // key = await AesCbcSecretKey.importRawKey(secretBytes);
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/aes_cbc/export_raw_key.dart#example}
   Future<Uint8List> exportRawKey() => _impl.exportRawKey();
 
   /// Export [AesCbcSecretKey] as [JSON Web Key][1].
@@ -285,23 +197,7 @@ final class AesCbcSecretKey {
   /// {@macro exportJsonWebKey:returns}
   ///
   /// **Example**
-  /// ```dart
-  /// import 'package:webcrypto/webcrypto.dart';
-  /// import 'dart:convert' show jsonEncode;
-  ///
-  /// Future<void> main() async {
-  ///   // Generate a new random AES-256 secret key.
-  ///   final key = await AesCbcSecretKey.generate(256);
-  ///
-  ///   // Export the secret key.
-  ///   final jwk = await key.exportJsonWebKey();
-  ///
-  ///   // The Map returned by `exportJsonWebKey()` can be converted to JSON with
-  ///   // `jsonEncode` from `dart:convert`, this will print something like:
-  ///   // {"kty": "oct", "alg": "A256CBC", "k": ...}
-  ///   print(jsonEncode(jwk));
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/aes_cbc/export_json_web_key.dart#example}
   ///
   /// [1]: https://www.rfc-editor.org/rfc/rfc7517
   Future<Map<String, dynamic>> exportJsonWebKey() => _impl.exportJsonWebKey();

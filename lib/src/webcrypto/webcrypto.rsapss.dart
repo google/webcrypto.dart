@@ -28,39 +28,7 @@ part of 'webcrypto.dart';
 ///
 /// {@template RSASSA-PSS-Example:generate-sign-verify}
 /// **Example**
-/// ```dart
-/// import 'dart:convert' show utf8;
-/// import 'package:webcrypto/webcrypto.dart';
-///
-/// Future<void> main() async {
-///   // Generate a key-pair.
-///   final keyPair = await RsaPssPrivateKey.generateKey(
-///     4096,
-///     BigInt.from(65537),
-///     Hash.sha256,
-///   );
-///
-///   // Use the same saltLength for signing and verifying
-///   const saltLength = 256 / 8;
-///
-///   // Using privateKey Bob can sign a message for Alice.
-///   final message = 'Hi Alice';
-///   final signature = await keyPair.privateKey.signBytes(
-///     utf8.encode(message),
-///     saltLength,
-///   );
-///
-///   // Given publicKey and signature Alice can verify the message from Bob.
-///   final isValid = await keyPair.publicKey.verifyBytes(
-///     signature,
-///     utf8.encode(message),
-///     saltLength,
-///   );
-///   if (isValid) {
-///     print('Authentic message from Bob: $message');
-///   }
-/// }
-/// ```
+/// {@example /example/webcrypto/rsa_pss/rsa_pss.dart#example}
 /// {@endtemplate}
 ///
 /// [1]: https://www.rfc-editor.org/rfc/rfc3447
@@ -86,30 +54,7 @@ final class RsaPssPrivateKey {
   /// {@macro RSA-importKey:throws-FormatException-if-KeyData}
   ///
   /// **Example**
-  /// ```dart
-  /// import 'package:webcrypto/webcrypto.dart';
-  /// import 'package:pem/pem.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Read key data from PEM encoded block. This will remove the
-  ///   // '----BEGIN...' padding, decode base64 and return encoded bytes.
-  ///   List<int> keyData = PemCodec(PemLabel.privateKey).decode("""
-  ///     -----BEGIN PRIVATE KEY-----
-  ///     MIGEAgEAMBAGByqG...
-  ///     -----END PRIVATE KEY-----
-  ///   """);
-  ///
-  ///   // Import private key from binary PEM decoded data.
-  ///   final privateKey = await RsaPssPrivateKey.importPkcs8Key(
-  ///     keyData,
-  ///     Hash.sha256,
-  ///   );
-  ///
-  ///   // Export the key again (print it in same format as it was given).
-  ///   List<int> rawKeyData = await privateKey.exportPkcs8Key();
-  ///   print(PemCodec(PemLabel.privateKey).encode(rawKeyData));
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/rsa_pss/import_pkcs8_key.dart#example}
   ///
   /// [1]: https://www.rfc-editor.org/rfc/rfc5208
   static Future<RsaPssPrivateKey> importPkcs8Key(
@@ -142,25 +87,7 @@ final class RsaPssPrivateKey {
   /// {@macro importJsonWebKey:throws-FormatException-if-jwk}
   ///
   /// **Example**
-  /// ```dart
-  /// import 'package:webcrypto/webcrypto.dart';
-  /// import 'dart:convert' show jsonEncode, jsonDecode;
-  ///
-  /// Future<void> main() async {
-  ///   // JSON Web Key as a string containing JSON.
-  ///   final jwk = '{"kty": "RSA", "alg": "PS256", ...}';
-  ///
-  ///   // Import private key from decoded JSON.
-  ///   final privateKey = await RsaPssPrivateKey.importJsonWebKey(
-  ///     jsonDecode(jwk),
-  ///     Hash.sha256, // Must match the hash used the JWK key "alg"
-  ///   );
-  ///
-  ///   // Export the key (print it in same format as it was given).
-  ///   Map<String, dynamic> keyData = await privateKey.exportJsonWebKey();
-  ///   print(jsonEncode(keyData));
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/rsa_pss/import_private_json_web_key.dart#example}
   ///
   /// {@macro RSA-importJsonWebKey:use-key_ops}
   ///
@@ -182,51 +109,7 @@ final class RsaPssPrivateKey {
   /// {@macro RSA-generateKey:modulusLength-publicExponent-hash}
   ///
   /// **Example**
-  /// ```dart
-  /// import 'dart:convert' show utf8;
-  /// import 'package:webcrypto/webcrypto.dart';
-  /// import 'package:pem/pem.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Generate a key-pair.
-  ///   final keyPair = await RsaPssPrivateKey.generateKey(
-  ///     4096,
-  ///     BigInt.from(65537),
-  ///     Hash.sha256,
-  ///   );
-  ///
-  ///   // Export public, so Alice can use it later.
-  ///   final spkiPublicKey = await keyPair.publicKey.exportSpkiKey();
-  ///   final pemPublicKey = PemCodec(PemLabel.publicKey).encode(spkiPublicKey);
-  ///   print(pemPublicKey); // print key in PEM format: -----BEGIN PUBLIC KEY....
-  ///
-  ///   // Use the same saltLength for signing and verifying
-  ///   const saltLength = 256 / 8;
-  ///
-  ///   // Sign a message for Alice.
-  ///   final message = 'Hi Alice';
-  ///   final signature = await keyPair.privateKey.signBytes(
-  ///     utf8.encode(message),
-  ///     saltLength,
-  ///   );
-  ///
-  ///   // On the other side of the world, Alice has written down the pemPublicKey
-  ///   // on a trusted piece of paper, but receives the message and signature
-  ///   // from an untrusted source (thus, desires to verify the signature).
-  ///   final publicKey = await RsaPssPublicKey.importSpkiKey(
-  ///     PemCodec(PemLabel.publicKey).decode(pemPublicKey),
-  ///     Hash.sha256,
-  ///   );
-  ///   final isValid = await publicKey.verifyBytes(
-  ///     signature,
-  ///     utf8.encode(message),
-  ///     saltLength,
-  ///   );
-  ///   if (isValid) {
-  ///     print('Authentic message from Bob: $message');
-  ///   }
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/rsa_pss/generate_key.dart#example}
   static Future<KeyPair<RsaPssPrivateKey, RsaPssPublicKey>> generateKey(
     int modulusLength,
     BigInt publicExponent,
@@ -258,41 +141,7 @@ final class RsaPssPrivateKey {
   /// follow [FIPS 186-4, Section 5.5, Step (e)][2].
   ///
   /// **Example**
-  /// ```dart
-  /// import 'dart:convert' show utf8, base64;
-  /// import 'package:webcrypto/webcrypto.dart';
-  /// import 'package:pem/pem.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Read prviate key data from PEM encoded block. This will remove the
-  ///   // '----BEGIN...' padding, decode base64 and return encoded bytes.
-  ///   List<int> keyData = PemCodec(PemLabel.privateKey).decode("""
-  ///     -----BEGIN PRIVATE KEY-----
-  ///     MIGEAgEAMBAGByqG...
-  ///     -----END PRIVATE KEY-----
-  ///   """);
-  ///
-  ///   // Import private key from binary PEM decoded data.
-  ///   final privatKey = await RsaPssPrivateKey.importPkcs8Key(
-  ///     keyData,
-  ///     Hash.sha256,
-  ///   );
-  ///
-  ///   // Use the same salt for signing and verifying.
-  ///   // In this case we're using the length of the hash function, divided by 8
-  ///   // to as saltLength must be specified in bytes.
-  ///   const saltLength = 256 / 8;
-  ///
-  ///   // Create a signature for UTF-8 encoded message
-  ///   final message = 'hello world';
-  ///   final signature = await privateKey.signBytes(
-  ///     utf8.encode(message),
-  ///     saltLength,
-  ///   );
-  ///
-  ///   print('signature: ${base64.encode(signature)}');
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/rsa_pss/sign_bytes.dart#example}
   ///
   /// [1]: https://www.rfc-editor.org/rfc/rfc3447#section-9.1
   /// [2]: https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.186-4.pdf
@@ -334,41 +183,7 @@ final class RsaPssPrivateKey {
   /// follow [FIPS 186-4, Section 5.5, Step (e)][2].
   ///
   /// **Example**
-  /// ```dart
-  /// import 'dart:convert' show base64;
-  /// import 'dart:io' show File;
-  /// import 'package:webcrypto/webcrypto.dart';
-  /// import 'package:pem/pem.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Read prviate key data from PEM encoded block. This will remove the
-  ///   // '----BEGIN...' padding, decode base64 and return encoded bytes.
-  ///   List<int> keyData = PemCodec(PemLabel.privateKey).decode("""
-  ///     -----BEGIN PRIVATE KEY-----
-  ///     MIGEAgEAMBAGByqG...
-  ///     -----END PRIVATE KEY-----
-  ///   """);
-  ///
-  ///   // Import private key from binary PEM decoded data.
-  ///   final privatKey = await RsaPssPrivateKey.importPkcs8Key(
-  ///     keyData,
-  ///     Hash.sha256,
-  ///   );
-  ///
-  ///   // Use the same salt for signing and verifying.
-  ///   // In this case we're using the length of the hash function, divided by 8
-  ///   // to as saltLength must be specified in bytes.
-  ///   const saltLength = 256 / 8;
-  ///
-  ///   // Create a signature for message read directly from file.
-  ///   final signature = await privateKey.signStream(
-  ///     File('message.txt').openRead(),
-  ///     saltLength,
-  ///   );
-  ///
-  ///   print('signature: ${base64.encode(signature)}');
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/rsa_pss/sign_stream.dart#example}
   ///
   /// [1]: https://www.rfc-editor.org/rfc/rfc3447#section-9.1
   /// [2]: https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.186-4.pdf
@@ -381,27 +196,7 @@ final class RsaPssPrivateKey {
   /// [RFC 5208][1] as a list of bytes.
   ///
   /// **Example**
-  /// ```dart
-  /// import 'package:webcrypto/webcrypto.dart';
-  /// import 'package:pem/pem.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Generate a key-pair.
-  ///   final keyPair = await RsaPssPrivateKey.generateKey(
-  ///     4096,
-  ///     BigInt.from(65537),
-  ///     Hash.sha256,
-  ///   );
-  ///
-  ///   // Export the private key.
-  ///   final rawPrivateKey = await keyPair.privateKey.exportPkcs8Key();
-  ///
-  ///   // Private keys are often encoded as PEM.
-  ///   // This encodes the key in base64 and wraps it with:
-  ///   // '-----BEGIN PRIVATE KEY----'...
-  ///   print(PemCodec(PemLabel.privateKey).encode(rawPrivateKey));
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/rsa_pss/export_pkcs8_key.dart#example}
   ///
   /// [1]: https://www.rfc-editor.org/rfc/rfc5208
   Future<Uint8List> exportPkcs8Key() => _impl.exportPkcs8Key();
@@ -411,27 +206,7 @@ final class RsaPssPrivateKey {
   /// {@macro exportJsonWebKey:returns}
   ///
   /// **Example**
-  /// ```dart
-  /// import 'package:webcrypto/webcrypto.dart';
-  /// import 'dart:convert' show jsonEncode;
-  ///
-  /// Future<void> main() async {
-  ///   // Generate a key-pair.
-  ///   final keyPair = await RsaPssPrivateKey.generateKey(
-  ///     4096,
-  ///     BigInt.from(65537),
-  ///     Hash.sha256,
-  ///   );
-  ///
-  ///   // Export the private key.
-  ///   final jwk = await keyPair.privateKey.exportJsonWebKey();
-  ///
-  ///   // The Map returned by `exportJsonWebKey()` can be converted to JSON with
-  ///   // `jsonEncode` from `dart:convert`, this will print something like:
-  ///   // {"kty": "RSA", "alg": "PS256", ...}
-  ///   print(jsonEncode(jwk));
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/rsa_pss/export_private_json_web_key.dart#example}
   ///
   /// [1]: https://www.rfc-editor.org/rfc/rfc7517
   Future<Map<String, dynamic>> exportJsonWebKey() => _impl.exportJsonWebKey();
@@ -474,30 +249,7 @@ final class RsaPssPublicKey {
   /// {@macro RSA-importKey:throws-FormatException-if-KeyData}
   ///
   /// **Example**
-  /// ```dart
-  /// import 'package:webcrypto/webcrypto.dart';
-  /// import 'package:pem/pem.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Read key data from PEM encoded block. This will remove the
-  ///   // '----BEGIN...' padding, decode base64 and return encoded bytes.
-  ///   List<int> keyData = PemCodec(PemLabel.publicKey).decode("""
-  ///     -----BEGIN PUBLIC KEY-----
-  ///     MIGEAgEAMBAGByqG...
-  ///     -----END PUBLIC KEY-----
-  ///   """);
-  ///
-  ///   // Import public key from binary PEM decoded data.
-  ///   final publicKey = await RsaPssPublicKey.importSpkiKey(
-  ///     keyData,
-  ///     Hash.sha256,
-  ///   );
-  ///
-  ///   // Export the key again (print it in same format as it was given).
-  ///   List<int> rawKeyData = await publicKey.exportSpkiKey();
-  ///   print(PemCodec(PemLabel.publicKey).encode(rawKeyData));
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/rsa_pss/import_spki_key.dart#example}
   ///
   /// [1]: https://www.rfc-editor.org/rfc/rfc5280
   static Future<RsaPssPublicKey> importSpkiKey(
@@ -524,25 +276,7 @@ final class RsaPssPublicKey {
   /// {@macro importJsonWebKey:throws-FormatException-if-jwk}
   ///
   /// **Example**
-  /// ```dart
-  /// import 'package:webcrypto/webcrypto.dart';
-  /// import 'dart:convert' show jsonEncode, jsonDecode;
-  ///
-  /// Future<void> main() async {
-  ///   // JSON Web Key as a string containing JSON.
-  ///   final jwk = '{"kty": "RSA", "alg": "PS256", ...}';
-  ///
-  ///   // Import public key from decoded JSON.
-  ///   final publicKey = await RsaPssPublicKey.importJsonWebKey(
-  ///     jsonDecode(jwk),
-  ///     Hash.sha256, // Must match the hash used the JWK key "alg"
-  ///   );
-  ///
-  ///   // Export the key (print it in same format as it was given).
-  ///   Map<String, dynamic> keyData = await publicKey.exportJsonWebKey();
-  ///   print(jsonEncode(keyData));
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/rsa_pss/import_public_json_web_key.dart#example}
   ///
   /// {@macro RSA-importJsonWebKey:use-key_ops}
   ///
@@ -568,39 +302,7 @@ final class RsaPssPublicKey {
   /// For limitations on [saltLength] see [RsaPssPrivateKey.signBytes].
   ///
   /// **Example**
-  /// ```dart
-  /// import 'dart:convert' show utf8;
-  /// import 'package:webcrypto/webcrypto.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Generate a key-pair.
-  ///   final keyPair = await RsaPssPrivateKey.generateKey(
-  ///     4096,
-  ///     BigInt.from(65537),
-  ///     Hash.sha256,
-  ///   );
-  ///
-  ///   // Use the same salt for signing and verifying.
-  ///   const saltLength = 256 / 8;
-  ///
-  ///   // Using privateKey Bob can sign a message for Alice.
-  ///   final message = 'Hi Alice';
-  ///   final signature = await keyPair.privateKey.signBytes(
-  ///     utf8.encode(message),
-  ///     saltLength,
-  ///   );
-  ///
-  ///   // Given publicKey and signature Alice can verify the message from Bob.
-  ///   final isValid = await keyPair.publicKey.verifyBytes(
-  ///     signature,
-  ///     utf8.encode(message),
-  ///     saltLength,
-  ///   );
-  ///   if (isValid) {
-  ///     print('Authentic message from Bob: $message');
-  ///   }
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/rsa_pss/verify_bytes.dart#example}
   Future<bool> verifyBytes(
     List<int> signature,
     List<int> data,
@@ -617,38 +319,7 @@ final class RsaPssPublicKey {
   /// For limitations on [saltLength] see [RsaPssPrivateKey.signBytes].
   ///
   /// **Example**
-  /// ```dart
-  /// import 'dart:io' show File;
-  /// import 'package:webcrypto/webcrypto.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Generate a key-pair.
-  ///   final keyPair = await RsaPssPrivateKey.generateKey(
-  ///     4096,
-  ///     BigInt.from(65537),
-  ///     Hash.sha256,
-  ///   );
-  ///
-  ///   // Use the same salt for signing and verifying.
-  ///   const saltLength = 256 / 8;
-  ///
-  ///   // Using privateKey Bob can sign a message for Alice.
-  ///   final signature = await keyPair.privateKey.signStream(
-  ///     File('message.txt').openRead(), // read directly from file
-  ///     saltLength,
-  ///   );
-  ///
-  ///   // Given publicKey and signature Alice can verify the message from Bob.
-  ///   final isValid = await keyPair.publicKey.verifyStream(
-  ///     signature,
-  ///     File('message.txt').openRead(), // read directly from file
-  ///     saltLength,
-  ///   );
-  ///   if (isValid) {
-  ///     print('Authentic message from Bob: $message');
-  ///   }
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/rsa_pss/verify_stream.dart#example}
   Future<bool> verifyStream(
     List<int> signature,
     Stream<List<int>> data,
@@ -661,27 +332,7 @@ final class RsaPssPublicKey {
   /// in [RFC 5280][1] as a list of bytes.
   ///
   /// **Example**
-  /// ```dart
-  /// import 'package:webcrypto/webcrypto.dart';
-  /// import 'package:pem/pem.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Generate a key-pair.
-  ///   final keyPair = await RsaPssPrivateKey.generateKey(
-  ///     4096,
-  ///     BigInt.from(65537),
-  ///     Hash.sha256,
-  ///   );
-  ///
-  ///   // Export the public key.
-  ///   final rawPublicKey = await keyPair.publicKey.exportSpkiKey();
-  ///
-  ///   // Public keys are often encoded as PEM.
-  ///   // This encode the key in base64 and wraps it with:
-  ///   // '-----BEGIN PUBLIC KEY-----'...
-  ///   print(PemCodec(PemLabel.publicKey).encode(rawPublicKey));
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/rsa_pss/export_spki_key.dart#example}
   ///
   /// [1]: https://www.rfc-editor.org/rfc/rfc5280
   Future<Uint8List> exportSpkiKey() => _impl.exportSpkiKey();
@@ -691,27 +342,7 @@ final class RsaPssPublicKey {
   /// {@macro exportJsonWebKey:returns}
   ///
   /// **Example**
-  /// ```dart
-  /// import 'package:webcrypto/webcrypto.dart';
-  /// import 'dart:convert' show jsonEncode;
-  ///
-  /// Future<void> main() async {
-  ///   // Generate a key-pair.
-  ///   final keyPair = await RsaPssPrivateKey.generateKey(
-  ///     4096,
-  ///     BigInt.from(65537),
-  ///     Hash.sha256,
-  ///   );
-  ///
-  ///   // Export the public key.
-  ///   final jwk = await keyPair.publicKey.exportJsonWebKey();
-  ///
-  ///   // The Map returned by `exportJsonWebKey()` can be converted to JSON with
-  ///   // `jsonEncode` from `dart:convert`, this will print something like:
-  ///   // {"kty": "RSA", "alg": "PS256", ...}
-  ///   print(jsonEncode(jwk));
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/rsa_pss/export_public_json_web_key.dart#example}
   ///
   /// [1]: https://www.rfc-editor.org/rfc/rfc7517
   Future<Map<String, dynamic>> exportJsonWebKey() => _impl.exportJsonWebKey();

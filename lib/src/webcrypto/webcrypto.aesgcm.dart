@@ -70,22 +70,7 @@ final class AesGcmSecretKey {
   /// {@macro importJsonWebKey:throws-FormatException-if-jwk}
   ///
   /// **Example**
-  /// ```dart
-  /// import 'dart:convert' show jsonEncode, jsonDecode;
-  /// import 'package:webcrypto/webcrypto.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // JSON Web Key as a string containing JSON.
-  ///   final jwk = '{"kty": "oct", "alg": "A256GCM", "k": ...}';
-  ///
-  ///   // Import secret key from decoded JSON.
-  ///   final key = await AesGcmSecretKey.importJsonWebKey(jsonDecode(jwk));
-  ///
-  ///   // Export the key (print it in same format as it was given).
-  ///   Map<String, dynamic> keyData = await key.exportJsonWebKey();
-  ///   print(jsonEncode(keyData));
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/aes_gcm/import_json_web_key.dart#example}
   ///
   /// [1]: https://www.rfc-editor.org/rfc/rfc7517
   static Future<AesGcmSecretKey> importJsonWebKey(
@@ -105,14 +90,7 @@ final class AesGcmSecretKey {
   /// {@macro AES:no-support-for-AES-192}
   ///
   /// **Example**
-  /// ```dart
-  /// import 'package:webcrypto/webcrypto.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Generate a new random AES-GCM secret key for AES-256.
-  ///   final key = await AesGcmSecretKey.generate(256);
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/aes_gcm/generate_key.dart#example}
   static Future<AesGcmSecretKey> generateKey(int length) async {
     _checkAesKeyLength(length);
     final impl = await webCryptImpl.aesGcmSecretKey.generateKey(length);
@@ -163,37 +141,7 @@ final class AesGcmSecretKey {
   ///
   /// {@template AesGcmSecretKey-encryptBytes/decryptBytes:example}
   /// **Example**
-  /// ```dart
-  /// import 'dart:convert' show utf8;
-  /// import 'dart:typed_data' show Uint8List;
-  /// import 'package:webcrypto/webcrypto.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Generate a new random AES-GCM secret key for AES-256.
-  ///   final k = await AesGcmSecretKey.generate(256);
-  ///
-  ///   // Use a unique IV for each message.
-  ///   final iv = Uint8List(16);
-  ///   fillRandomBytes(iv);
-  ///
-  ///   // Specify optional additionalData
-  ///   final ad = utf8.encode('my-test-message');
-  ///
-  ///   // Encrypt a message
-  ///   final c = await k.encryptBytes(
-  ///     utf8.encode('hello world'),
-  ///     iv,
-  ///     additionalData: ad,
-  ///   );
-  ///
-  ///   // Decrypt message (requires the same iv)
-  ///   print(utf8.decode(await k.decryptBytes(
-  ///     c,
-  ///     iv,
-  ///     additionalData: ad,
-  ///   ))); // hello world
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/aes_gcm/encrypt_bytes.dart#example}
   /// {@endtemplate}
   ///
   /// {@template AesGcmSecretKey-remark:no-stream-api}
@@ -240,23 +188,7 @@ final class AesGcmSecretKey {
   /// This returns raw bytes making up the secret key.
   ///
   /// **Example**
-  /// ```dart
-  /// import 'package:webcrypto/webcrypto.dart';
-  ///
-  /// Future<void> main() async {
-  ///   // Generate a new random AES-256 secret key.
-  ///   final key = await AesGcmSecretKey.generate(256);
-  ///
-  ///   // Extract the secret key.
-  ///   final secretBytes = await key.exportRawKey();
-  ///
-  ///   // Print the key as base64
-  ///   print(base64.encode(secretBytes));
-  ///
-  ///   // If we wanted to we could import the key as follows:
-  ///   // key = await AesGcmSecretKey.importRawKey(secretBytes);
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/aes_gcm/export_raw_key.dart#example}
   Future<Uint8List> exportRawKey() => _impl.exportRawKey();
 
   /// Export [AesGcmSecretKey] as [JSON Web Key][1].
@@ -264,23 +196,7 @@ final class AesGcmSecretKey {
   /// {@macro exportJsonWebKey:returns}
   ///
   /// **Example**
-  /// ```dart
-  /// import 'package:webcrypto/webcrypto.dart';
-  /// import 'dart:convert' show jsonEncode;
-  ///
-  /// Future<void> main() async {
-  ///   // Generate a new random AES-256 secret key.
-  ///   final key = await AesGcmSecretKey.generate(256);
-  ///
-  ///   // Export the secret key.
-  ///   final jwk = await key.exportJsonWebKey();
-  ///
-  ///   // The Map returned by `exportJsonWebKey()` can be converted to JSON with
-  ///   // `jsonEncode` from `dart:convert`, this will print something like:
-  ///   // {"kty": "oct", "alg": "A256GCM", "k": ...}
-  ///   print(jsonEncode(jwk));
-  /// }
-  /// ```
+  /// {@example /example/webcrypto/aes_gcm/export_json_web_key.dart#example}
   ///
   /// [1]: https://www.rfc-editor.org/rfc/rfc7517
   Future<Map<String, dynamic>> exportJsonWebKey() => _impl.exportJsonWebKey();
