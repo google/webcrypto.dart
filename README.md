@@ -15,13 +15,14 @@ providing the same Dart API as the native implementation.
 This way, `package:webcrypto` provides the same crypto API on **Android**, **iOS**, **Web**, **Windows**, **Linux** and **Mac**.
 
 **Example**
-```dart
+```dart @example /example/example.dart#example
 import 'dart:convert' show base64, utf8;
+
 import 'package:webcrypto/webcrypto.dart';
 
 Future<void> main() async {
   final digest = await Hash.sha256.digestBytes(utf8.encode('Hello World'));
-  print(base.encode(digest));
+  print(base64.encode(digest));
 }
 ```
 

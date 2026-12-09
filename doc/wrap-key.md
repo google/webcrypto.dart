@@ -44,7 +44,7 @@ To wrap a raw secret key using AES-GCM, follow these steps:
 
 1. Import or generate the AES-GCM wrapping key. We use a 128-bit AES key here:
 
-```dart
+```dart @example /test/doc/wrap_key_test.dart#aes_gcm_wrapping_key
 final wrappingKey = await AesGcmSecretKey.importRawKey(
   Uint8List.fromList(List<int>.generate(16, (i) => i + 1)),
 );
@@ -52,7 +52,7 @@ final wrappingKey = await AesGcmSecretKey.importRawKey(
 
 2. Import the key that should be wrapped. In this example we wrap an HMAC key:
 
-```dart
+```dart @example /test/doc/wrap_key_test.dart#aes_gcm_hmac_key
 final hmacKey = await HmacSecretKey.importRawKey(
   Uint8List.fromList(List<int>.generate(32, (i) => 0x80 + i)),
   Hash.sha256,
@@ -61,10 +61,11 @@ final hmacKey = await HmacSecretKey.importRawKey(
 
 3. Export the HMAC key in `raw` format and encrypt the exported bytes:
 
-```dart
+```dart @example /test/doc/wrap_key_test.dart#aes_gcm_wrap_raw
 final iv = Uint8List.fromList(List<int>.generate(12, (i) => 0x20 + i));
-final additionalData =
-    Uint8List.fromList(List<int>.generate(8, (i) => 0x40 + i));
+final additionalData = Uint8List.fromList(
+  List<int>.generate(8, (i) => 0x40 + i),
+);
 
 final wrappedKey = await wrappingKey.encryptBytes(
   await hmacKey.exportRawKey(),
@@ -78,7 +79,7 @@ At this point `wrappedKey` contains exactly the ciphertext that a browser
 
 4. To unwrap, decrypt the ciphertext and import the result again:
 
-```dart
+```dart @example /test/doc/wrap_key_test.dart#aes_gcm_unwrap_raw
 final unwrappedRaw = await wrappingKey.decryptBytes(
   wrappedKey,
   iv,
@@ -143,9 +144,10 @@ inputs:
 The corresponding Dart code performs `exportRawKey() + encryptBytes(...)` and
 verifies that the ciphertext is identical:
 
-```dart
+```dart @example /test/doc/wrap_key_raw.dart#example
 import 'dart:convert' show base64Encode;
 import 'dart:typed_data';
+
 import 'package:webcrypto/webcrypto.dart';
 
 Future<void> main() async {
@@ -157,8 +159,9 @@ Future<void> main() async {
     Hash.sha256,
   );
   final iv = Uint8List.fromList(List<int>.generate(12, (i) => 0x20 + i));
-  final additionalData =
-      Uint8List.fromList(List<int>.generate(8, (i) => 0x40 + i));
+  final additionalData = Uint8List.fromList(
+    List<int>.generate(8, (i) => 0x40 + i),
+  );
 
   const jsWrappedHex = '<paste output from JavaScript>';
 
@@ -179,8 +182,12 @@ Future<void> main() async {
 
   print('DART_WRAPPED_HEX = $dartWrappedHex');
   print('JS_WRAPPED_HEX   = $jsWrappedHex');
-  print('DART_WRAPPED_HEX == JS_WRAPPED_HEX: ${dartWrappedHex == jsWrappedHex}');
-  print('UNWRAPPED_RAW_OK = ${base64Encode(unwrappedRaw) == base64Encode(await hmacKey.exportRawKey())}');
+  print(
+    'DART_WRAPPED_HEX == JS_WRAPPED_HEX: ${dartWrappedHex == jsWrappedHex}',
+  );
+  print(
+    'UNWRAPPED_RAW_OK = ${base64Encode(unwrappedRaw) == base64Encode(await hmacKey.exportRawKey())}',
+  );
 }
 ```
 
@@ -201,10 +208,13 @@ format:
 
 The following wraps an RSA-OAEP public key as `spki` bytes using AES-GCM:
 
-```dart
+```dart @example /test/doc/wrap_key_test.dart#aes_gcm_wrap_spki
 final wrappingKey = await AesGcmSecretKey.generateKey(128);
-final rsaKeyPair =
-    await RsaOaepPrivateKey.generateKey(2048, BigInt.from(65537), Hash.sha256);
+final rsaKeyPair = await RsaOaepPrivateKey.generateKey(
+  2048,
+  BigInt.from(65537),
+  Hash.sha256,
+);
 
 final iv = Uint8List(12);
 fillRandomBytes(iv);
@@ -214,7 +224,10 @@ final wrappedPublicKey = await wrappingKey.encryptBytes(
   iv,
 );
 
-final unwrappedSpki = await wrappingKey.decryptBytes(wrappedPublicKey, iv);
+final unwrappedSpki = await wrappingKey.decryptBytes(
+  wrappedPublicKey,
+  iv,
+);
 final publicKey = await RsaOaepPublicKey.importSpkiKey(
   unwrappedSpki,
   Hash.sha256,
@@ -225,13 +238,16 @@ final publicKey = await RsaOaepPublicKey.importSpkiKey(
 
 The same pattern applies to a private key:
 
-```dart
+```dart @example /test/doc/wrap_key_test.dart#aes_gcm_wrap_pkcs8
 final wrappedPrivateKey = await wrappingKey.encryptBytes(
   await rsaKeyPair.privateKey.exportPkcs8Key(),
   iv,
 );
 
-final unwrappedPkcs8 = await wrappingKey.decryptBytes(wrappedPrivateKey, iv);
+final unwrappedPkcs8 = await wrappingKey.decryptBytes(
+  wrappedPrivateKey,
+  iv,
+);
 final privateKey = await RsaOaepPrivateKey.importPkcs8Key(
   unwrappedPkcs8,
   Hash.sha256,
@@ -271,9 +287,12 @@ webcrypto.dart, the equivalent operation is:
 
 ## Wrapping a raw HMAC key with RSA-OAEP
 
-```dart
-final rsaKeyPair =
-    await RsaOaepPrivateKey.generateKey(2048, BigInt.from(65537), Hash.sha256);
+```dart @example /test/doc/wrap_key_test.dart#rsa_oaep_wrap_raw
+final rsaKeyPair = await RsaOaepPrivateKey.generateKey(
+  2048,
+  BigInt.from(65537),
+  Hash.sha256,
+);
 final hmacKey = await HmacSecretKey.generateKey(Hash.sha256);
 
 final wrappedKey = await rsaKeyPair.publicKey.encryptBytes(
@@ -323,30 +342,33 @@ but there is an important difference from the canonical byte formats.
 In the browser, `wrapKey("jwk", ...)` serializes a JWK JSON object and wraps
 those bytes. In webcrypto.dart, the equivalent manual flow is:
 
-```dart
+```dart @example /test/doc/wrap_key_jwk.dart#example
 import 'dart:convert';
 import 'dart:typed_data';
+
 import 'package:webcrypto/webcrypto.dart';
 
-final wrappingKey = await AesGcmSecretKey.generateKey(128);
-final hmacKey = await HmacSecretKey.generateKey(Hash.sha256);
+Future<void> main() async {
+  final wrappingKey = await AesGcmSecretKey.generateKey(128);
+  final hmacKey = await HmacSecretKey.generateKey(Hash.sha256);
 
-final iv = Uint8List(12);
-fillRandomBytes(iv);
+  final iv = Uint8List(12);
+  fillRandomBytes(iv);
 
-final wrappedJwk = await wrappingKey.encryptBytes(
-  utf8.encode(jsonEncode(await hmacKey.exportJsonWebKey())),
-  iv,
-);
+  final wrappedJwk = await wrappingKey.encryptBytes(
+    utf8.encode(jsonEncode(await hmacKey.exportJsonWebKey())),
+    iv,
+  );
 
-final decryptedJwkJson = jsonDecode(
-  utf8.decode(await wrappingKey.decryptBytes(wrappedJwk, iv)),
-) as Map<String, dynamic>;
+  final decryptedJwkJson =
+      jsonDecode(utf8.decode(await wrappingKey.decryptBytes(wrappedJwk, iv)))
+          as Map<String, dynamic>;
 
-final unwrappedKey = await HmacSecretKey.importJsonWebKey(
-  decryptedJwkJson,
-  Hash.sha256,
-);
+  final unwrappedKey = await HmacSecretKey.importJsonWebKey(
+    decryptedJwkJson,
+    Hash.sha256,
+  );
+}
 ```
 
 This reconstructs the same key material, but the JSON payload is not always

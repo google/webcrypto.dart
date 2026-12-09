@@ -21,7 +21,7 @@ To derive a 256-bit AES key from an ECDH exchange, follow these steps:
 
 1. Generate ECDH key pairs for both parties. Each party (say Alice and Bob) creates an elliptic-curve key pair. In this example we use the P-256 curve:
 
-```dart
+```dart @example /test/doc/derive_key_test.dart#ecdh_generate
 final aliceKeyPair = await EcdhPrivateKey.generateKey(EllipticCurve.p256);
 final bobKeyPair = await EcdhPrivateKey.generateKey(EllipticCurve.p256);
 ```
@@ -30,25 +30,27 @@ Each `KeyPair` contains a private key and the corresponding public key. Alice wi
 
 2. Derive the shared secret bits using one private key and the other party’s public key. The deriveBits method on an ECDH private key takes the number of bits to derive and the other party’s public key:
 
-```dart
+```dart @example /test/doc/derive_key_test.dart#ecdh_derive_bits
 final sharedSecretAlice = await aliceKeyPair.privateKey.deriveBits(
-  256,                        // derive a 256-bit secret
-  bobKeyPair.publicKey,       // Bob's public key
+  256, // derive a 256-bit secret
+  bobKeyPair.publicKey, // Bob's public key
 );
 
 // Bob independently derives the same 256-bit secret using Alice's public key:
 final sharedSecretBob = await bobKeyPair.privateKey.deriveBits(
-    256,                    // derive a 256-bit secret
-    aliceKeyPair.publicKey  // Alice's public key
+  256, // derive a 256-bit secret
+  aliceKeyPair.publicKey, // Alice's public key
 );
-assert(base64.encode(sharedSecretAlice) == base64.encode(sharedSecretBob));
+assert(
+  base64.encode(sharedSecretAlice) == base64.encode(sharedSecretBob),
+);
 ```
 
 After this step, both `sharedSecretAlice` and `sharedSecretBob` contain the same 32 bytes (256 bits) of shared secret. We verify this by checking that their Base64 encodings match. In a real-world scenario, Alice and Bob would exchange public keys beforehand to perform this derivation.
 
 3. Import the derived bits as a symmetric key. Now that we have raw key material, we can create a usable key object. For example, to use the shared secret for AES-GCM encryption, import the 32-byte secret as an AES key:
 
-```dart
+```dart @example /test/doc/derive_key_test.dart#ecdh_import_key
 final key = await AesGcmSecretKey.importRawKey(sharedSecretAlice);
 ```
 
@@ -99,37 +101,38 @@ JS_SHARED_HEX = 4e10635123e6365db75890a89a67017e616bf3ea899b549670d56f20a45c8f69
 
 2. Derive key in Dart using webcrypto.dart – Now we can derive the same key in Dart using the webcrypto.dart library. We will use the same ECDH parameters and import the raw key material to verify it matches the JavaScript result. We will use the JWKs exported from the JavaScript code above to derive the same shared key.
 
-```dart
-import 'dart:typed_data';
+```dart @example /test/doc/derive_key_ecdh.dart#example
 import 'package:webcrypto/webcrypto.dart';
 
 Map<String, dynamic> alicePrivJwk = {
-  "crv": "P-256",
-  "d": "Aeps684VtTRxdFbkWPbFkJUYDVm2Pp7XbKK2hQhen74",
-  "ext": true,
-  "key_ops": ["deriveKey"],
-  "kty": "EC",
-  "x": "6ksgNbR_n_70qGAB-Kzd4i9CltSSz0oRb0SSQGQzVY0",
-  "y": "bk6dSGfXMWRHHbgzVXGyheh4TzlCK8G-VO_HZmmAhLA"
+  'crv': 'P-256',
+  'd': 'Aeps684VtTRxdFbkWPbFkJUYDVm2Pp7XbKK2hQhen74',
+  'ext': true,
+  'key_ops': ['deriveKey'],
+  'kty': 'EC',
+  'x': '6ksgNbR_n_70qGAB-Kzd4i9CltSSz0oRb0SSQGQzVY0',
+  'y': 'bk6dSGfXMWRHHbgzVXGyheh4TzlCK8G-VO_HZmmAhLA',
 };
 Map<String, dynamic> bobPubJwk = {
-  "crv": "P-256",
-  "ext": true,
-  "key_ops": [],
-  "kty": "EC",
-  "x": "7-W_ZOpHESDmNLOTuKgl_xFMCPStgj8H3gCglGmaukQ",
-  "y": "Eq8HBiXqvJdWpirK3BRFaCXTHFTGQ04ruGa7Wdli4NE"
+  'crv': 'P-256',
+  'ext': true,
+  'key_ops': [],
+  'kty': 'EC',
+  'x': '7-W_ZOpHESDmNLOTuKgl_xFMCPStgj8H3gCglGmaukQ',
+  'y': 'Eq8HBiXqvJdWpirK3BRFaCXTHFTGQ04ruGa7Wdli4NE',
 };
-const jsSharedHex = '4e10635123e6365db75890a89a67017e616bf3ea899b549670d56f20a45c8f69';
+const jsSharedHex =
+    '4e10635123e6365db75890a89a67017e616bf3ea899b549670d56f20a45c8f69';
 
-Uint8List hexToBytes(String h) => Uint8List.fromList(List.generate(
-    h.length ~/ 2, (i) => int.parse(h.substring(i * 2, i * 2 + 2), radix: 16)));
-
-void main() async {
-  final alicePriv =
-      await EcdhPrivateKey.importJsonWebKey(alicePrivJwk, EllipticCurve.p256);
-  final bobPub =
-      await EcdhPublicKey.importJsonWebKey(bobPubJwk, EllipticCurve.p256);
+Future<void> main() async {
+  final alicePriv = await EcdhPrivateKey.importJsonWebKey(
+    alicePrivJwk,
+    EllipticCurve.p256,
+  );
+  final bobPub = await EcdhPublicKey.importJsonWebKey(
+    bobPubJwk,
+    EllipticCurve.p256,
+  );
 
   final bits = await alicePriv.deriveBits(256, bobPub);
   final dartKey = await AesGcmSecretKey.importRawKey(bits);
@@ -165,8 +168,10 @@ To derive a new key using HKDF, follow these steps:
 
 1. Import the initial key material into an HkdfSecretKey. This initial key could be a raw secret byte array or a password. For illustration, we’ll use a simple byte array (in practice, use a high-entropy secret):
 
-```dart
-final masterKeyData = utf8.encode('master-key');            // initial key material (as bytes)
+```dart @example /test/doc/derive_key_test.dart#hkdf_import_raw_key
+final masterKeyData = utf8.encode(
+  'master-key',
+); // initial key material (as bytes)
 final hkdfKey = await HkdfSecretKey.importRawKey(masterKeyData);
 ```
 
@@ -174,12 +179,14 @@ Here `masterKeyData` represents the input keying material (IKM) for HKDF. In a r
 
 2. Derive key bits with a salt and info. Use the deriveBits method on the hkdfKey, specifying the output length, hash function, salt, and info:
 
-```dart
-final salt = utf8.encode('unique salt');        // A non-secret salt value (should be random for each derivation)
-final info = utf8.encode('context info');       // Optional context string
+```dart @example /test/doc/derive_key_test.dart#hkdf_derive_bits
+final salt = utf8.encode(
+  'unique salt',
+); // A non-secret salt value (should be random for each derivation)
+final info = utf8.encode('context info'); // Optional context string
 final derivedBits = await hkdfKey.deriveBits(
-  256,             // derive 256 bits
-  Hash.sha256,     // use SHA-256 in HKDF
+  256, // derive 256 bits
+  Hash.sha256, // use SHA-256 in HKDF
   salt,
   info,
 );
@@ -188,7 +195,7 @@ We derive 256 bits using HKDF with SHA-256. The `salt` should be a unique, ideal
 
 3. Import the derived bits as a new key. The output of HKDF (derivedBits) is a byte array which we can now use to create a cryptographic key. For example, to create an AES key for GCM encryption from these bits:
 
-```dart
+```dart @example /test/doc/derive_key_test.dart#hkdf_import_key
 final key = await AesGcmSecretKey.importRawKey(derivedBits);
 ```
 
@@ -245,9 +252,10 @@ JS_AES_HEX = 80eaada1ce52bb265c1796155e50dd05deafc959f389a87a9fe139f12bcc0e1f
 
 2. Derive key in Dart using webcrypto.dart – Now we can derive the same key in Dart using the webcrypto.dart library. We will use the same HKDF parameters and import the raw key material to verify it matches the JavaScript result. We will use the base key material generated in JavaScript to derive the same AES key.
 
-```dart
+```dart @example /test/doc/derive_key_hkdf.dart#example
 import 'dart:convert';
 import 'dart:typed_data';
+
 import 'package:webcrypto/webcrypto.dart';
 
 const baseHex =
@@ -255,10 +263,14 @@ const baseHex =
 const jsHex =
     '80eaada1ce52bb265c1796155e50dd05deafc959f389a87a9fe139f12bcc0e1f';
 
-Uint8List hexToBytes(String h) => Uint8List.fromList(List.generate(
-    h.length ~/ 2, (i) => int.parse(h.substring(i * 2, i * 2 + 2), radix: 16)));
+Uint8List hexToBytes(String h) => Uint8List.fromList(
+  List.generate(
+    h.length ~/ 2,
+    (i) => int.parse(h.substring(i * 2, i * 2 + 2), radix: 16),
+  ),
+);
 
-void main() async {
+Future<void> main() async {
   final hkdfBase = await HkdfSecretKey.importRawKey(hexToBytes(baseHex));
 
   final derivedBits = await hkdfBase.deriveBits(
@@ -299,7 +311,7 @@ To derive a key using PBKDF2, follow these steps:
 
 1. Import the password into a `Pbkdf2SecretKey`. We take a plaintext password and import it as raw key data (note: in real applications, never store or reuse the raw password bytes directly – this is just for derivation in memory):
 
-```dart
+```dart @example /test/doc/derive_key_test.dart#pbkdf2_import_raw_key
 final password = utf8.encode('correcthorsebatterystaple');
 final pbkdf2Key = await Pbkdf2SecretKey.importRawKey(password);
 ```
@@ -308,12 +320,15 @@ The `pbkdf2Key` now represents the password and can be used to derive cryptograp
 
 2. Derive key bits with salt and iterations. We use deriveBits on the pbkdf2Key, specifying the output length, hash, salt, and the number of iterations:
 
-```dart
-final salt = utf8.encode('unique salt');    // A unique salt for this password (public but should be random)
-final iterations = 100000;                 // Number of hash iterations (e.g., 100k or more)
+```dart @example /test/doc/derive_key_test.dart#pbkdf2_derive_bits
+final salt = utf8.encode(
+  'unique salt',
+); // A unique salt for this password (public but should be random)
+final iterations =
+    100000; // Number of hash iterations (e.g., 100k or more)
 final derivedBits = await pbkdf2Key.deriveBits(
-  256,            // derive 256-bit key
-  Hash.sha256,    // use HMAC-SHA256 as the PRF
+  256, // derive 256-bit key
+  Hash.sha256, // use HMAC-SHA256 as the PRF
   salt,
   iterations,
 );
@@ -323,7 +338,7 @@ We derive a 256-bit key using PBKDF2 with SHA-256. The salt in PBKDF2, like in H
 
 3. Import the derived bits as a new key. Finally, convert the PBKDF2 output into a key object, for example an AES key for encryption:
 
-```dart
+```dart @example /test/doc/derive_key_test.dart#pbkdf2_import_key
 final encryptionKey = await AesGcmSecretKey.importRawKey(derivedBits);
 ```
 
@@ -370,8 +385,9 @@ This will produce a result of the following structure:
 
 2. Derive key in Dart using webcrypto.dart – Now we can derive the same key in Dart using the webcrypto.dart library. We will use the same PBKDF2 parameters and import the raw key material to verify it matches the JavaScript result.
 
-```dart
+```dart @example /test/doc/derive_key_pbkdf2.dart#example
 import 'dart:convert';
+
 import 'package:webcrypto/webcrypto.dart';
 
 Future<void> main() async {
