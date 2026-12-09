@@ -1,0 +1,14 @@
+name: Validate snippets
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  snippets:
+    uses: dart-lang/tools/.github/workflows/validate_snippets.yaml@c1d213f5be8a72caa274de0a1b5d5faf37fe9ac7
