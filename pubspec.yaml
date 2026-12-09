@@ -13,7 +13,7 @@
 # limitations under the License.
 
 name: webcrypto
-version: 0.6.3
+version: 0.6.4
 description: Cross-platform implementation of Web Cryptography APIs for Dart.
 repository: https://github.com/google/webcrypto.dart
 
@@ -21,7 +21,7 @@ environment:
   sdk: ^3.10.0
 
 dependencies:
-  boring: ^0.5.0
+  boring: ^0.6.0
   meta: ^1.3.0
 
 dev_dependencies:
