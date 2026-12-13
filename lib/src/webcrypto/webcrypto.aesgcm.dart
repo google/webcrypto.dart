@@ -142,6 +142,8 @@ final class AesGcmSecretKey {
   /// {@template AesGcmSecretKey-encryptBytes/decryptBytes:example}
   /// **Example**
   /// {@example /example/webcrypto/aes_gcm/encrypt_bytes.dart#example}
+  ///
+  /// [Run this example in DartPad](https://dartpad.dev/?package=webcrypto&file=example/webcrypto/aes_gcm/encrypt_bytes.dart&sdk=dart&mode=console).
   /// {@endtemplate}
   ///
   /// {@template AesGcmSecretKey-remark:no-stream-api}

@@ -41,6 +41,8 @@ abstract final class Hash {
   ///
   /// **Example**
   /// {@example /example/webcrypto/hash/digest_bytes.dart#example}
+  ///
+  /// [Run this example in DartPad](https://dartpad.dev/?package=webcrypto&file=example/webcrypto/hash/digest_bytes.dart&sdk=dart&mode=console).
   Future<Uint8List> digestBytes(List<int> data) => _impl.digestBytes(data);
 
   /// Compute a cryptographic hash-sum of [data] stream using this [Hash].

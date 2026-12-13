@@ -26,6 +26,12 @@ Future<void> main() async {
 }
 ```
 
+Try the latest published version in DartPad:
+
+ * [SHA-256 hashing](https://dartpad.dev/?package=webcrypto&file=example/webcrypto/hash/digest_bytes.dart&sdk=dart&mode=console)
+ * [HMAC signing and verification](https://dartpad.dev/?package=webcrypto&file=example/webcrypto/hmac/hmac.dart&sdk=dart&mode=console)
+ * [AES-GCM encryption and decryption](https://dartpad.dev/?package=webcrypto&file=example/webcrypto/aes_gcm/encrypt_bytes.dart&sdk=dart&mode=console)
+
 [![Coverage Status](https://coveralls.io/repos/github/google/webcrypto.dart/badge.svg?branch=master)](https://coveralls.io/github/google/webcrypto.dart?branch=master)
 
 **Features:**

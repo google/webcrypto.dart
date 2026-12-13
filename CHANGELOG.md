@@ -1,3 +1,7 @@
+## 0.6.5-wip
+* Added DartPad links to the SHA-256, HMAC, and AES-GCM examples in the README
+  and API documentation.
+
 ## 0.6.4
 * Bumped `package:boring` to `^0.6.0` (compiles BoringSSL with `OPENSSL_SMALL`,
   fixes Linux `LD_BIND_NOW=1` loading, adds download retries and HTTPS-only
