@@ -29,6 +29,8 @@ part of 'webcrypto.dart';
 /// **Example**
 /// {@example /example/webcrypto/hmac/hmac.dart#example}
 ///
+/// [Run this example in DartPad](https://dartpad.dev/?package=webcrypto&file=example/webcrypto/hmac/hmac.dart&sdk=dart&mode=console).
+///
 /// [1]: https://doi.org/10.6028/NIST.FIPS.180-4
 ///
 /// {@macro webcrypto.input-lifetimes}
