@@ -37,7 +37,64 @@ List<({String name, Future<void> Function() test})> tests() => [
       }
     },
   ),
+  (
+    name: 'AES-CTR stream methods report invalid arguments through the stream',
+    test: () async {
+      final key = await AesCtrSecretKey.importRawKey(List.filled(16, 0));
+      final counter = List.filled(16, 0);
+      const data = [1, 2, 3];
+
+      for (final length in [-1, 0, 129, 256]) {
+        await _expectStreamError(
+          'encryptStream with length $length',
+          () => key.encryptStream(Stream.value(data), counter, length),
+          isArgumentError: true,
+        );
+        await _expectStreamError(
+          'decryptStream with length $length',
+          () => key.decryptStream(Stream.value(data), counter, length),
+          isArgumentError: true,
+        );
+      }
+
+      // Browsers reject a short counter with their own error type, so only
+      // check that the error comes through the stream.
+      final shortCounter = List.filled(15, 0);
+      await _expectStreamError(
+        'encryptStream with a 15 byte counter',
+        () => key.encryptStream(Stream.value(data), shortCounter, 64),
+      );
+      await _expectStreamError(
+        'decryptStream with a 15 byte counter',
+        () => key.decryptStream(Stream.value(data), shortCounter, 64),
+      );
+    },
+  ),
 ];
+
+Future<void> _expectStreamError(
+  String name,
+  Stream<Object?> Function() operation, {
+  bool isArgumentError = false,
+}) async {
+  late Stream<Object?> result;
+  try {
+    result = operation();
+  } catch (error) {
+    throw AssertionError('$name threw synchronously: $error');
+  }
+
+  Object? error;
+  try {
+    await result.drain<void>();
+  } catch (e) {
+    error = e;
+  }
+  check(error != null, '$name did not report an error');
+  if (isArgumentError) {
+    check(error is ArgumentError, '$name reported $error');
+  }
+}
 
 Future<void> _expectArgumentError(
   Future<Object?> Function() callback,

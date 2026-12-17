@@ -256,7 +256,13 @@ final class _AesCtrSecretKeyImpl implements AesCtrSecretKeyImpl {
     List<int> counter,
     int length,
   ) {
-    _checkArguments(counter, length);
+    // Deliver argument errors through the stream, as the web implementation
+    // does, instead of throwing before a stream is returned.
+    try {
+      _checkArguments(counter, length);
+    } catch (e, st) {
+      return Stream.error(e, st);
+    }
     return _aesCtrEncryptOrDecrypt(
       _key,
       false,
@@ -284,7 +290,13 @@ final class _AesCtrSecretKeyImpl implements AesCtrSecretKeyImpl {
     List<int> counter,
     int length,
   ) {
-    _checkArguments(counter, length);
+    // Deliver argument errors through the stream, as the web implementation
+    // does, instead of throwing before a stream is returned.
+    try {
+      _checkArguments(counter, length);
+    } catch (e, st) {
+      return Stream.error(e, st);
+    }
     return _aesCtrEncryptOrDecrypt(
       _key,
       true,
