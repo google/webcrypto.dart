@@ -5,12 +5,12 @@ This package provides a cross-platform implementation of the
 
 **Disclaimer:** This is not an officially supported Google product.
 
-This packages provides an implementation of the
+This package provides an implementation of the
 [Web Cryptography API][webcrypto-spec] across multiple platforms. Outside the
 browser, this package features a native implementation embedding
 [BoringSSL][boringssl-src] using [`dart:ffi`][dart-ffi]. When used inside a
 web browser this package wraps the [`window.crypto`][window-crypto] APIs and
-providing the same Dart API as the native implementation.
+provides the same Dart API as the native implementation.
 
 This way, `package:webcrypto` provides the same crypto API on **Android**, **iOS**, **Web**, **Windows**, **Linux** and **Mac**.
 
@@ -43,12 +43,12 @@ Future<void> main() async {
  * BoringSSL, Chrome and Firefox implementations pass the same test cases.
 
 **Missing:**
- * Exceptions and errors thrown for invalid input is not tested yet.
+ * Exceptions and errors thrown for invalid input are not tested yet.
  * The native implementation executes on the main-thread, however, all expensive
    APIs are asynchronous, so they can be offloaded in the future.
 
 For a discussion of the API design of this package,
-see `doc/design-rationale-md`.
+see `doc/design-rationale.md`.
 
 
 ## System dependencies
@@ -91,7 +91,7 @@ Web Cryptography APIs see `doc/webcrypto-parity.md`.
  * `AES-KW` is not supported because it does not support `encrypt`/`decrypt`.
 
 ## Compatibility notes
-This package has many tests cases to asses compatibility across the native
+This package has many test cases to assess compatibility across the native
 implementation using BoringSSL and various browser implementations of the
 Web Cryptography APIs.
 
@@ -99,7 +99,7 @@ At the moment **compatibility testing is limited** to native implementation,
 Chrome, Firefox and Safari.
 
 **Known Issues:**
- * Chrome and BoringSSL does not support valid ECDH spki-formatted keys exported
+ * Chrome and BoringSSL do not support valid ECDH spki-formatted keys exported
    by Firefox prior to version 72.
  * Firefox does not support PKCS8 import/export for ECDSA and ECDH keys.
  * Firefox does not handle counter wrap around for `AES-CTR`.
